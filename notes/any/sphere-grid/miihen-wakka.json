@@ -1,0 +1,6 @@
+{
+  "title": "Mi'ihen: Wakka",
+  "steps": [
+    {"character":"wakka","move":"n597","activate":["n545"]}
+  ]
+}

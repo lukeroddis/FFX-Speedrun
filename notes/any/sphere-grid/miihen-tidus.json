@@ -1,0 +1,7 @@
+{
+  "title": "Mi'ihen: Tidus",
+  "after": "luca-tidus",
+  "steps": [
+    {"character":"tidus","move":"n212","activate":["n181"]}
+  ]
+}

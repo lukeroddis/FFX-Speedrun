@@ -1,6 +1,21 @@
 # Mi'ihen Highroad
 
 1. Run north to Raldo tutorial, 1 Guaranteed Power Sphere, bonus sphere if Overkill.
+
+:::spheregrid
+* Tidus:
+  * Move ↑ ←
+  * +200 HP
+route: miihen-tidus
+
+* Wakka:
+  * Move → x5
+  * +2 Str
+route: miihen-wakka
+
+Optional grid if you are short on levels, Tidus grid can be done after Extractor.
+:::
+
 2. **Formation:** Tidus, Wakka, Auron
 3. Run north further and SD for Maechen scene.
 4. Flee from all encounters. Heal if Tidus is low HP.
