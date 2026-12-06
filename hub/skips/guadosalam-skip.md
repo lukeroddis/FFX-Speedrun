@@ -4,6 +4,7 @@ area: Guadosalam
 notes: guadosalam
 categories: [any]
 difficulty: 2
+time_save: 2m30s
 summary: Stand outside the Potion Shop and talk to one Guado, so that the other pushes you into the shop door, giving you freedom of movement to exit the area.
 versions:
   hd:

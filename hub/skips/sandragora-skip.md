@@ -4,6 +4,7 @@ area: Bikanel Desert
 notes: bikanel-desert
 categories: [any]
 difficulty: 1
+time_save: 30s
 summary: Use Rikku to push you past the Sandragora, so that you can leave the area without fighting it.
 versions:
   ps2:

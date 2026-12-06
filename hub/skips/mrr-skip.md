@@ -5,7 +5,7 @@ area: Mushroom Rock Road
 notes: mushroom-rock-road
 categories: [any]
 difficulty: 4
-time-save: Up to 20min (depends on category/version)
+time_save: Up to 20min (depending on category/version)
 summary: Stand in the right spot and speak to the Crusader in brown repeatedly as he pushes you through the invisible walls.
 versions:
   hd:

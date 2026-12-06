@@ -4,6 +4,7 @@ area: Luca
 notes: luca
 categories: [any]
 difficulty: 3
+time_save: 20s
 summary: Time scoring in Blitzball at just the right moment so you skip the scoreboard and match resuming.
 versions:
   ps2:
