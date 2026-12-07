@@ -12,6 +12,7 @@
 
 :::ask djose-skip | Did you perform Djose Skip?
 
+:::if djose-skip=no
 2. Run over the bridge to the next screen, SD and run into temple. 
 3. Speak to Auron for +2 Affection, SD and run up the stairs. Enter Cloister of Trials.
 
@@ -32,3 +33,4 @@
 5. Speak to Auron on the left for +2 Affection, enter temple and go into the left room. Speak to the priest and SD.
 6. Exit temple and SD. Return to bridge and speak to the Crusader on the left for a **Halberd**.
 7. Cross the bridge, SD. Return to Djose Highroad and SD, and go north to Moonflow.
+:::
