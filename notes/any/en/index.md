@@ -17,6 +17,10 @@ variants:
     return4: 4 Return
     return2: 2 Return + 2 Friend
     return0: 4 Friend
+  djose-skip:
+    name: Djose Skip
+    yes: Yes
+    no: No
 # Character names as written in these notes, and their colour
 names:
   Lulu: purple
