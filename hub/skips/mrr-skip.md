@@ -11,9 +11,9 @@ versions:
   hd:
   pc:
   csr:
-    video: https://www.youtube.com/watch?v=qUdDNdDT4io
+    video: https://www.youtube.com/watch?v=hKXM24VV4lU
     by: MeMtb
-    by_url: https://www.youtube.com/@bleauh
+    by_url: https://www.youtube.com/@Flobberworm4
   ps2:
     video: https://www.youtube.com/watch?v=70o5_P0kUNM
     by: AwesomeWaves
@@ -27,7 +27,7 @@ Performing the skip can be done in two different ways, a 2-push approach or 1-pu
 
 In each case, Tidus stands in a very particular spot where the invisible wall begins. Visual cues and the minimap are utilised to identify the exact spot.
 
-Then, Tidus faces south and waits for the Crusader in brown to run towards you. Mash X to speak to him repeatedly, and the Crusader will nudge you through the invisible walls.
+Then, Tidus faces south and waits for the Crusader to run towards you. Mash X to speak to him repeatedly, and the Crusader will nudge you through the invisible walls.
 
 The 2-push approach will leave you in the middle of numerous invisible walls after the first push, bywhich you setup in a particular spot and wait for the Crusader to approach again and repeat the process.
 

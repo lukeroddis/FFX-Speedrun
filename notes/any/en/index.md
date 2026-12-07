@@ -47,7 +47,7 @@ The English notes. The order of the run is set in `../category.yml`; this list g
 - [Luca](06-luca.md)
 - [Mi'ihen Highroad](07-miihen-highroad.md)
 - [Mushroom Rock Road](08-mushroom-rock-road.md)
-- [Djose](09-djose.md)
+- [Djose Highroad](09-djose-highroad.md)
 - [Moonflow](10-moonflow.md)
 - [Guadosalam](11-guadosalam.md)
 - [Thunder Plains](12-thunder-plains.md)
