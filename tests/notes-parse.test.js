@@ -88,3 +88,13 @@ test(":::skip is a block, with its own lines inside", () => {
   assert.deepEqual(items.map(i => i.kind), ["block", "step"]);
   assert.deepEqual([items[0].type, items[0].title, items[0].lines], ["skip", "Mi'ihen Skip", ["- Then run north"]]);
 });
+
+test("a mistyped option, or a list with spaces, is warned about once", () => {
+  const warned = [];
+  const p = NotesParse.create([...variants, { key: "version", name: "Version", options: ["ps2", "console", "pc", "csr"].map(id => ({ id, label: id })) }], { warn: m => warned.push(m) });
+  p.applyVariants(lines(":::if version=ps2,hd", "1. Step", ":::", ":::if version=ps2,hd", "1. Step", ":::"), {});
+  assert.equal(warned.length, 1);
+  assert.match(warned[0], /version=hd: not an option/);
+  p.applyVariants(lines(":::if version=ps2, console", "1. Step", ":::"), {});
+  assert.match(warned[1], /:::if console=... isn.t one of the route toggles/);
+});

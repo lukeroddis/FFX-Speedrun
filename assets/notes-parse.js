@@ -22,6 +22,7 @@
 
   function create(variants, { warn = msg => console.warn(msg) } = {}) {
     const VARIANT = Object.fromEntries(variants.map(v => [v.key, v]));
+    const warned = new Set(), warnOnce = msg => { if (!warned.has(msg)) { warned.add(msg); warn(msg); } };
     const condLabel = c => {
       const v = VARIANT[c.key];
       return `${v.name}: ${c.values.map(id => v.options.find(o => o.id === id)?.label || id).join(" or ")}`;
@@ -30,7 +31,10 @@
     function evalCond(conds, vars) {
       const open = [];
       for (const c of conds) {
-        if (!VARIANT[c.key]) { warn(`:::if ${c.key}=... isn't one of the route toggles in category.yml`); continue; }
+        if (!VARIANT[c.key]) { warnOnce(`:::if ${c.key}=... isn't one of the route toggles in category.yml (options are separated by commas, with no spaces)`); continue; }
+        // a mistyped option would otherwise just never match
+        const bad = c.values.filter(id => !VARIANT[c.key].options.some(o => o.id === id));
+        if (bad.length) warnOnce(`:::if ${c.key}=${bad.join(",")}: not an option of ${c.key} (${VARIANT[c.key].options.map(o => o.id).join(", ")})`);
         if (vars[c.key]) { if (!c.values.includes(vars[c.key])) return "drop"; }
         else open.push(c);
       }

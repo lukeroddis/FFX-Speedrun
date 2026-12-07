@@ -284,6 +284,8 @@ To show a skip from the skips library (`hub/skips/`) in the notes, name it in a 
 
 The block shows the skip's difficulty, the time it saves, its summary and the video for the chosen **Version** (each version's video, labelled, while it's **?**). Below that is the skip's guide, folded under **How to do it**, then a link to its full page. So a skip is only ever written once, in its file in `hub/skips/`. Lines written inside the block show after the guide, for anything this route does differently.
 
+The block follows the versions listed in the skip's file, so it needs no `:::if version=…` around it. On a version the file doesn't list, it isn't shown at all: most skips that cut a cutscene short don't list `csr`, as Cutscene Remover has already removed that cutscene. While the **Version** toggle is on **?**, the block shows with a label such as *PS2, HD Remaster and PC only*. (The skip files call the HD Console version `hd`; the notes' toggle calls it `console`. The block treats them as the same.)
+
 Like skip links, the block needs the built site (see *Running it locally*); served straight from this folder, it shows the skip's name and says so. Skips are a kind of their own in the **Show** filter, hidden in **Menus only**.
 
 ### Route toggles
@@ -314,8 +316,10 @@ variants:
 Wrap the notes that only apply to some options in `:::if … :::`. This works around whole steps and blocks, or around lines inside a block:
 
 - `:::if blitz=loss` applies on Blitz Loss only.
-- `:::if spheres=return4,return2` applies to either of those options.
+- `:::if spheres=return4,return2` applies to either of those options. Separate them with commas and no spaces: a space starts another condition.
 - `:::if blitz=loss spheres=return0` applies only when both are true.
+
+A toggle or option that isn't in `category.yml`, such as `version=hd` (the notes call it `console`), is ignored, with a warning in the browser's console.
 
 Every toggle also has a **?** option, for "not known yet". It's the default, so before the Blitzball game, or before the sphere drop, every option's notes show with a small label such as *Blitzball: Loss*. The chosen options are remembered and also go into the page address (`notes.html?blitz=loss&spheres=return2`), so a link opens the notes on the same route.
 

@@ -18,6 +18,8 @@ Start a new skip by copying one of these files. The part between the `---` lines
 | `versions` | Instead, one set of `video`, `by` and `by_url` per version (`hd`, `ps2`), when the versions differ. The page shows a tab for each. |
 | `versions: [pc]` | For a skip that only exists on some versions (e.g. PC), with one `video` for all of them. The page says "PC only". |
 
+List only the versions the skip is done on. Cutscene Remover (`csr`) is a PC mod that removes cutscenes, so a skip that only cuts a cutscene short usually has nothing to skip there, and leaves `csr` out. In the notes, a `:::skip` block isn't shown on a version its file leaves out.
+
 The versions (`ps2`, `hd`, `pc`, `csr`) also drive the **Version** filter on the Skips page: a skip only shows for the versions listed in its file, and a skip without `versions` shows for every version.
 
 Below the details, write the guide in Markdown:

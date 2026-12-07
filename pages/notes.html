@@ -354,9 +354,14 @@ function skipHTML(b, own) {
     const why = SKIPS.length ? `isn't in the skips library (hub/skips/)` : `shows here on the built site (see DEVELOPER_GUIDE.md)`;
     return `<li class="block stop kind-skip">${head(esc(b.title || "?"))}<div class="bbody"><p class="intro">This skip ${why}.</p>${own}</div></li>`;
   }
-  // Cutscene Remover is a PC mod: without a video of its own, it shows the PC one
-  const has = k => s.versions.some(v => v.key.split(" ").includes(k));
-  const want = vars.version === "csr" && !has("csr") ? "pc" : SKIP_VERSION[vars.version];
+  // The versions the skip is done on are the ones its file lists (none listed: every version). On any other
+  // version the block isn't shown at all, e.g. most cutscene skips on Cutscene Remover, which has no cutscenes.
+  const on = s.versions.flatMap(v => v.key ? v.key.split(" ") : []);
+  const want = SKIP_VERSION[vars.version];
+  if (want && on.length && !on.includes(want)) return "";
+  const only = on.length && !Object.values(SKIP_VERSION).every(k => on.includes(k))
+    ? s.versions.flatMap(v => v.labels || (v.label ? [v.label] : [])) : [];
+  const and = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0];
   // the chosen Version's video; while it's "?", each video, labelled with its versions
   const forVersion = v => !v.key || v.key.split(" ").includes(want);
   const shown = want ? s.versions.filter(forVersion).slice(0, 1) : s.versions.filter(v => v.video);
@@ -377,6 +382,7 @@ function skipHTML(b, own) {
     else t.insertAdjacentHTML("afterbegin", `<span class="vtag">${esc(keys.map(k => ({ ps2: "PS2", hd: "HD", pc: "PC", csr: "CSR" })[k] || k).join(" or "))}</span>`);
   }
   return `<li class="block stop kind-skip">${head(esc(s.name), extra)}<div class="bbody">
+    ${only.length && !want ? `<p class="intro"><span class="vtag">${esc(and(only))} only</span></p>` : ""}
     ${s.summary ? `<p class="intro">${esc(s.summary)}</p>` : ""}
     ${videos ? `<div class="svideos">${videos}</div>` : ""}${none}
     ${guide.innerHTML.trim() ? `<details class="sguide"><summary>How to do it</summary><div class="guide">${guide.innerHTML}</div></details>` : ""}
