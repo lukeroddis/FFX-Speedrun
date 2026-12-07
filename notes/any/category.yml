@@ -13,6 +13,7 @@ variants:
   version: [ps2, console, pc, csr]
   blitz: [win, loss]
   spheres: [return4, return2, return0]
+  djose-skip: [yes, no]
 
 # Numbers that depend on the route. "key=option" picks the value for that option.
 targets:
