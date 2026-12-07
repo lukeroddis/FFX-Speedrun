@@ -12,7 +12,7 @@ versions:
   pc:
   csr:
     video: https://www.youtube.com/watch?v=hKXM24VV4lU
-    by: MeMtb
+    by: Flobberworm4
     by_url: https://www.youtube.com/@Flobberworm4
   ps2:
     video: https://www.youtube.com/watch?v=70o5_P0kUNM
