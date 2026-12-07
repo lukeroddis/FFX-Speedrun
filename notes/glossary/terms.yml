@@ -112,3 +112,6 @@ terms:
   thunder-ball:
     type: equipment
     icon: weapon
+
+  stone-breath
+    type: overdrive
