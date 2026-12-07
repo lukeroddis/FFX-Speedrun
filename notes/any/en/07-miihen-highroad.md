@@ -20,7 +20,9 @@ Optional grid if you are short on levels, Tidus grid can be done after Extractor
 3. Run north further and SD for Maechen scene.
 4. Flee from all encounters. Heal if Tidus is low HP.
 
+:::if version=ps2, hd, pc
 :::skip Mi'ihen Skip
+:::
 :::
 
 4. Even if you fail the skip, make sure you speak to the man in blue to get a Hunter's Spear.
@@ -28,7 +30,9 @@ Optional grid if you are short on levels, Tidus grid can be done after Extractor
 6. Run up to the next screen, watch a small scene with a chocobo cart, and Gatta scene. 
 7. SD during Shelinda scene if not doing skip, run up to exit area.
 
+:::if version=ps2, hd, pc
 :::skip Shelinda Skip
+:::
 :::
 
 8. Up to Al Bhed shop and SD. 
