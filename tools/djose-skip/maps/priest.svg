@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="1020" font-family="sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="#1d1f24"/>
+<clipPath id="cp"><rect x="20" y="40" width="930" height="660"/></clipPath>
+<g clip-path="url(#cp)">
+<rect x="20" y="40" width="930" height="660" fill="#15172e"/>
+<path d="M17004.4,-4348.0 L15469.9,-4286.5 L14710.9,-3994.0 L14130.4,-4043.5 L13557.4,-3998.5 L13897.9,-3832.0 L12538.9,-3574.0 L12130.9,-3406.0 L11908.9,-3530.5 L11607.4,-3349.0 L11641.9,-3191.5 L10777.9,-2965.0 L10702.9,-3074.5 Z M18825.4,-6139.0 L19096.9,-4727.5 L18232.9,-4502.5 Z M18058.9,-6173.5 L17146.9,-5831.5 L17316.4,-5627.5 L16600.9,-5557.0 L15867.4,-5398.0 L15255.4,-5116.0 L13291.9,-4825.0 L12945.4,-4678.0 L12360.4,-4660.0 L11811.4,-4454.5 L10558.9,-4411.0 L9861.4,-4091.5 L9147.4,-4021.0 L8412.4,-3860.5 L7800.4,-3611.5 L5835.4,-3287.5 L5146.9,-3034.0 L3649.9,-2636.5 L3375.4,-2806.0 L3124.9,-4904.5 L2844.4,-5638.0 L2793.4,-6127.0 L3096.4,-7538.5 L3148.9,-8218.0 L3276.4,-8750.5 L3268.9,-9098.5 L3094.9,-10085.5 L3115.9,-10397.5 L2958.4,-10768.0 L3421.9,-10970.5 L3156.4,-12161.5 L2754.4,-13571.5 L2646.4,-14884.0 L2766.4,-15392.5 L3048.4,-16067.5 L3268.9,-17080.0 L3306.4,-17711.5 L3634.9,-19337.5 L3687.4,-20137.0 L3070.9,-20035.0 L562.9,-19820.5 L-1061.6,-19898.5 L-2234.6,-19442.5 L-1943.6,-19021.0 L-1949.6,-18197.5 L-919.1,-17051.5 L-643.1,-15959.5 L-80.6,-14729.5 L-74.6,-13883.5 L183.4,-11032.0 L385.9,-9973.0 L444.4,-9083.5 L691.9,-8668.0 L703.9,-7550.5 L1284.4,-6967.0 L1450.9,-6635.5 L1699.9,-5437.0 L1827.4,-4060.0 L1981.9,-3508.0 L1921.9,-3164.5 L1737.4,-2873.5 L1711.9,-1949.5 L1597.9,-1733.5 L1405.9,-1555.0 L900.4,-1405.0 L442.9,-1163.5 L-236.6,-683.5 L-674.6,-265.0 L-1348.1,212.0 L-1555.1,455.0 L-2354.6,1028.0 L-3070.1,2247.5 L-3716.6,2715.5 L-3956.6,2997.5 L-4397.6,3269.0 L-4594.1,3489.5 L-4633.1,3720.5 L-4888.1,3899.0 L-5045.6,4142.0 L-5989.1,4233.5 L-5696.6,4664.0 L-5303.6,4773.5 L-5177.6,5291.0 L-5581.1,5874.5 L-6661.1,7163.0 L-7267.1,8064.5 L-7487.6,8570.0 L-7799.6,10416.5 L-8402.6,11210.0 L-8783.6,11445.5 L-8993.6,12377.0 L-8887.1,12675.5 L-8888.6,13073.0 L-9038.6,14096.0 L-9446.6,15026.0 L-9503.6,16161.5 L-9773.6,17010.5 L-10205.6,17369.0 L-10175.6,17832.5 L-10244.6,18209.0 L-10391.6,18893.0 L-10564.1,19181.0 L-10528.1,19424.0 L-10243.1,19901.0 L-10310.6,20583.5 L-10273.1,20907.5 L-10115.6,21056.0 L-10094.6,21177.5 L-10195.1,21923.0 L-10193.6,22749.5 L-9977.6,24060.5 L-10016.6,24582.5 L-10160.6,24953.0 L-10403.6,26025.5 L-8669.6,26834.0 L-8719.1,26531.0 L-8849.6,26232.5 L-8942.6,25215.5 L-9118.1,24875.0 L-9139.1,24593.0 L-8990.6,23130.5 L-9145.1,23165.0 L-9179.6,23027.0 L-9125.6,22770.5 L-9028.1,22796.0 L-8981.6,22613.0 L-9040.1,22286.0 L-9212.6,21969.5 L-9241.1,20948.0 L-9377.6,20636.0 L-9365.6,20325.5 L-9193.1,19932.5 L-9119.6,19569.5 L-9145.1,19293.5 L-8780.6,18447.5 L-8917.1,18186.5 L-8843.6,18075.5 L-8612.6,18152.0 L-8360.6,17856.5 L-8543.6,17771.0 L-8341.1,17625.5 L-8236.1,17385.5 L-8204.6,17049.5 L-8378.6,16799.0 L-8183.6,16526.0 L-8165.6,16193.0 L-8275.1,15947.0 L-8279.6,15786.5 L-8251.1,15579.5 L-7979.6,15179.0 L-8144.6,14825.0 L-8036.6,14484.5 L-8162.6,14435.0 L-7937.6,14160.5 L-7859.6,13787.0 L-7634.6,13655.0 L-7420.1,13329.5 L-7585.1,12989.0 L-7636.1,12596.0 L-7390.1,12245.0 L-7151.6,11462.0 L-6929.6,10953.5 L-6649.1,10664.0 L-6493.1,9959.0 L-6637.1,9573.5 L-6427.1,9095.0 L-5999.6,8535.5 L-5903.6,8007.5 L-5783.6,7698.5 L-5381.6,7431.5 L-5255.6,7056.5 L-4945.1,6758.0 L-4862.6,6543.5 L-4690.1,6345.5 L-4193.6,5838.5 L-3911.6,5351.0 L-3635.6,4752.5 L-3688.1,4284.5 L-3230.6,3953.0 L-3079.1,3621.5 L-2939.6,3620.0 L-2543.6,3260.0 L-1969.1,2436.5 L-1508.6,1998.5 L-1093.1,1746.5 L-740.6,1656.5 L-248.6,1416.5 L394.9,896.0 L706.9,468.5 L1405.9,98.0 L1639.9,-142.0 L1989.4,-376.0 L2473.9,-851.5 L2613.4,-1351.0 L3198.4,-1472.5 L4528.9,-2012.5 L5646.4,-2270.5 L6738.4,-2341.0 L6675.4,-2504.5 L7224.4,-2621.5 L7257.4,-2458.0 L7993.9,-2510.5 L9508.9,-2890.0 Z M-7001.6,9974.0 L-6874.1,10097.0 L-6703.1,10100.0 L-6598.1,9969.5 L-6631.1,9810.5 L-6722.6,9722.0 L-6854.6,9701.0 L-6994.1,9798.5 Z" fill="#3b4a3a" fill-rule="evenodd" stroke="#ffffff66" stroke-width="1"/>
+<path d="M3142.9,-1717.0 L2506.9,-2309.5 L3375.4,-2806.0 L3124.9,-4904.5 L2844.4,-5638.0 L2793.4,-6127.0 L3096.4,-7538.5 L3148.9,-8218.0 L3276.4,-8750.5 L3268.9,-9098.5 L3094.9,-10085.5 L1887.4,-9997.0 L385.9,-9973.0 L444.4,-9083.5 L691.9,-8668.0 L703.9,-7550.5 L1284.4,-6967.0 L1450.9,-6635.5 L1699.9,-5437.0 L1827.4,-4060.0 L1981.9,-3508.0 L1921.9,-3164.5 L1737.4,-2873.5 L1711.9,-1949.5 L2613.4,-1351.0 L3198.4,-1472.5 Z" fill="#7a2b2b88" fill-rule="evenodd" stroke="#ffffff66" stroke-width="1"/>
+<line x1="42.4" y1="40" x2="42.4" y2="700" stroke="#ffffff14"/>
+<line x1="72.4" y1="40" x2="72.4" y2="700" stroke="#ffffff14"/>
+<line x1="102.4" y1="40" x2="102.4" y2="700" stroke="#ffffff14"/>
+<line x1="132.4" y1="40" x2="132.4" y2="700" stroke="#ffffff14"/>
+<line x1="162.4" y1="40" x2="162.4" y2="700" stroke="#ffffff14"/>
+<line x1="192.4" y1="40" x2="192.4" y2="700" stroke="#ffffff14"/>
+<line x1="222.4" y1="40" x2="222.4" y2="700" stroke="#ffffff14"/>
+<line x1="252.4" y1="40" x2="252.4" y2="700" stroke="#ffffff14"/>
+<line x1="282.4" y1="40" x2="282.4" y2="700" stroke="#ffffff14"/>
+<line x1="312.4" y1="40" x2="312.4" y2="700" stroke="#ffffff14"/>
+<line x1="342.4" y1="40" x2="342.4" y2="700" stroke="#ffffff14"/>
+<line x1="372.4" y1="40" x2="372.4" y2="700" stroke="#ffffff14"/>
+<line x1="402.4" y1="40" x2="402.4" y2="700" stroke="#ffffff14"/>
+<line x1="432.4" y1="40" x2="432.4" y2="700" stroke="#ffffff14"/>
+<line x1="462.4" y1="40" x2="462.4" y2="700" stroke="#ffffff14"/>
+<line x1="492.4" y1="40" x2="492.4" y2="700" stroke="#ffffff14"/>
+<line x1="522.4" y1="40" x2="522.4" y2="700" stroke="#ffffff14"/>
+<line x1="552.4" y1="40" x2="552.4" y2="700" stroke="#ffffff14"/>
+<line x1="582.4" y1="40" x2="582.4" y2="700" stroke="#ffffff14"/>
+<line x1="612.4" y1="40" x2="612.4" y2="700" stroke="#ffffff14"/>
+<line x1="642.4" y1="40" x2="642.4" y2="700" stroke="#ffffff14"/>
+<line x1="672.4" y1="40" x2="672.4" y2="700" stroke="#ffffff14"/>
+<line x1="702.4" y1="40" x2="702.4" y2="700" stroke="#ffffff14"/>
+<line x1="732.4" y1="40" x2="732.4" y2="700" stroke="#ffffff14"/>
+<line x1="762.4" y1="40" x2="762.4" y2="700" stroke="#ffffff14"/>
+<line x1="792.4" y1="40" x2="792.4" y2="700" stroke="#ffffff14"/>
+<line x1="822.4" y1="40" x2="822.4" y2="700" stroke="#ffffff14"/>
+<line x1="852.4" y1="40" x2="852.4" y2="700" stroke="#ffffff14"/>
+<line x1="882.4" y1="40" x2="882.4" y2="700" stroke="#ffffff14"/>
+<line x1="912.4" y1="40" x2="912.4" y2="700" stroke="#ffffff14"/>
+<line x1="942.4" y1="40" x2="942.4" y2="700" stroke="#ffffff14"/>
+<line x1="20" y1="687.5" x2="950" y2="687.5" stroke="#ffffff14"/>
+<line x1="20" y1="657.5" x2="950" y2="657.5" stroke="#ffffff14"/>
+<line x1="20" y1="627.5" x2="950" y2="627.5" stroke="#ffffff14"/>
+<line x1="20" y1="597.5" x2="950" y2="597.5" stroke="#ffffff14"/>
+<line x1="20" y1="567.5" x2="950" y2="567.5" stroke="#ffffff14"/>
+<line x1="20" y1="537.5" x2="950" y2="537.5" stroke="#ffffff14"/>
+<line x1="20" y1="507.5" x2="950" y2="507.5" stroke="#ffffff14"/>
+<line x1="20" y1="477.5" x2="950" y2="477.5" stroke="#ffffff14"/>
+<line x1="20" y1="447.5" x2="950" y2="447.5" stroke="#ffffff14"/>
+<line x1="20" y1="417.5" x2="950" y2="417.5" stroke="#ffffff14"/>
+<line x1="20" y1="387.5" x2="950" y2="387.5" stroke="#ffffff14"/>
+<line x1="20" y1="357.5" x2="950" y2="357.5" stroke="#ffffff14"/>
+<line x1="20" y1="327.5" x2="950" y2="327.5" stroke="#ffffff14"/>
+<line x1="20" y1="297.5" x2="950" y2="297.5" stroke="#ffffff14"/>
+<line x1="20" y1="267.5" x2="950" y2="267.5" stroke="#ffffff14"/>
+<line x1="20" y1="237.5" x2="950" y2="237.5" stroke="#ffffff14"/>
+<line x1="20" y1="207.5" x2="950" y2="207.5" stroke="#ffffff14"/>
+<line x1="20" y1="177.5" x2="950" y2="177.5" stroke="#ffffff14"/>
+<line x1="20" y1="147.5" x2="950" y2="147.5" stroke="#ffffff14"/>
+<line x1="20" y1="117.5" x2="950" y2="117.5" stroke="#ffffff14"/>
+<line x1="20" y1="87.5" x2="950" y2="87.5" stroke="#ffffff14"/>
+<line x1="20" y1="57.5" x2="950" y2="57.5" stroke="#ffffff14"/>
+<line x1="20.0" y1="-110.0" x2="920.0" y2="790.0" stroke="#ffffff30"/>
+<polyline points="-1175.3,1445.5 -1147.8,1425.7 -1120.4,1405.9 -1092.9,1386.1 -1065.5,1366.4 -1038.0,1346.6 -1010.7,1326.8 -983.4,1307.0 -956.0,1287.2 -928.7,1267.4 -901.4,1247.6 -874.1,1227.8 -846.8,1208.0 -819.6,1188.2 -792.3,1168.4 -765.2,1148.6 -738.0,1128.8 -710.9,1109.0 -683.7,1089.2 -656.6,1069.4 -629.4,1049.6 -602.4,1029.8 -575.3,1010.0 -548.3,990.2 -521.3,970.4 -494.3,950.6 -467.4,930.8 -440.4,911.0 -413.6,891.2 -386.7,871.4 -359.9,851.8 -333.0,832.0 -306.2,812.2 -279.5,792.5 -252.6,772.7 -225.9,753.1 -199.2,733.4 -172.5,713.6 -145.8,694.0 -119.3,674.3 -92.7,654.7 -66.0,635.2 -39.5,615.5 -13.1,595.9 13.5,576.4 40.0,556.9 66.4,537.4 92.8,517.9 119.2,498.4 145.6,479.0 171.9,459.5 198.3,440.2 224.5,420.8 250.8,401.5 277.0,382.3 303.3,362.9 329.5,343.7 355.6,324.5 381.7,305.5 405.9,288.2 429.7,268.0 456.3,253.0 483.0,237.8 509.7,222.8 536.4,207.7 562.9,192.5 589.6,177.5 616.3,162.4 643.0,147.4 669.7,132.2 696.3,117.2 723.0,102.1 749.7,86.9 776.1,70.7 801.7,50.3 827.4,30.1 853.0,9.8 878.7,-10.4 904.5,-30.5 930.3,-50.6 956.1,-70.7 982.0,-90.7 1008.0,-110.5 1034.2,-130.3 1060.5,-149.9 1087.0,-169.3 1113.9,-188.3 1141.0,-207.1 1168.6,-224.9 1196.8,-241.6 1225.8,-260.8 1254.9,-282.1 1283.7,-304.9 1311.1,-329.0 1336.5,-354.2 1361.1,-379.3 1385.4,-403.4 1409.5,-426.5 1433.7,-449.5 1457.7,-472.3" fill="none" stroke="#4be08a" stroke-width="3"/>
+<polyline points="-1306.2,1609.6 -1277.4,1590.8 -1248.8,1572.1 -1220.0,1553.3 -1191.2,1534.6 -1162.2,1516.0 -1133.4,1497.2 -1104.6,1478.5 -1075.7,1459.9 -1046.7,1441.1 -1017.8,1422.4 -988.8,1403.8 -959.9,1385.0 -930.9,1366.3 -901.8,1347.7 -872.7,1328.9 -843.6,1310.3 -814.5,1291.6 -785.4,1272.8 -756.3,1254.2 -727.1,1235.5 -697.8,1216.9 -668.6,1198.1 -639.3,1179.4 -610.1,1160.8 -580.7,1142.0 -551.4,1123.3 -522.0,1104.5 -492.6,1085.8 -463.2,1067.0 -433.7,1048.3 -404.1,1029.5 -374.7,1010.8 -345.2,991.9 -315.6,973.1 -285.9,954.2 -256.4,935.5 -226.7,916.6 -197.0,897.7 -167.3,878.8 -137.6,859.9 -107.7,841.0 -78.0,821.9 -48.2,803.0 -18.3,784.0 11.5,764.9 41.5,745.9 71.4,726.8 101.4,707.6 131.2,688.4 161.2,669.2 191.4,650.0 221.4,630.8 251.4,611.5 281.5,592.1 311.5,572.8 341.7,553.4 371.8,533.9 394.6,532.4 416.7,535.3 441.4,540.5 470.1,542.5 502.0,539.9 535.9,531.4 569.8,516.2 601.2,494.2 628.0,466.9 654.9,439.4 681.6,412.1 708.4,384.8 735.3,357.4 762.0,330.1 788.8,302.6 815.8,276.8 844.0,256.0 872.1,235.3 899.8,214.6 927.7,193.9 955.3,173.2 982.8,152.8 1009.9,132.4 1036.9,112.1 1063.5,92.0 1089.7,72.2 1115.4,52.7 1140.4,33.8 1164.6,15.4 1187.7,-2.3 1209.3,-18.8 1228.8,-34.0 1245.3,-51.7 1258.6,-72.1 1269.9,-95.3 1279.3,-121.4 1293.3,-148.7 1311.7,-175.1 1334.2,-199.7 1360.6,-222.4 1387.8,-244.4 1415.1,-266.8" fill="none" stroke="#ffd24a" stroke-width="3"/>
+<polyline points="-13.8,874.4 8.8,857.1 32.7,841.4 58.1,828.5 84.7,818.2 112.2,811.3 138.8,801.0 163.9,787.5 187.3,771.0 208.5,752.0 227.7,730.9 245.7,708.8 263.1,686.1 280.4,663.4 297.5,640.6 314.5,617.7 331.6,594.8 348.8,572.0 366.5,549.7 385.0,527.9 404.3,507.0 424.8,487.1 446.9,469.0 470.2,452.6 495.2,438.8 521.7,428.2 549.2,421.5 576.9,415.5 604.6,409.6 632.1,407.2 659.3,408.6 685.2,414.5 703.9,425.4 718.3,433.8 728.3,439.6 734.0,442.9 734.0,442.9 734.0,442.9 734.0,442.9 734.0,442.9 734.0,442.9 734.0,442.9 728.2,451.2 719.5,463.6 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 711.4,465.5 703.7,463.3 691.9,458.2 676.0,450.1 655.9,439.2 635.9,424.7 619.9,413.1 619.9,413.1 619.9,413.1 619.9,413.1 619.9,413.1 619.9,413.1 619.9,413.1 619.9,413.1 619.9,413.1 626.6,409.9 642.4,401.1 657.8,391.0 675.1,377.3 693.9,359.7 713.9,337.5 734.4,311.0 754.9,281.0 774.9,249.2 793.5,216.9 810.1,184.0 824.4,150.8 836.0,117.6 857.0,89.1 886.5,60.4 914.6,31.5 938.4,8.0 963.1,-15.0 987.9,-37.6 1012.8,-59.9 1037.8,-82.1 1062.7,-104.2 1087.6,-126.1 1112.6,-148.0 1137.5,-169.7 1162.3,-191.2" fill="none" stroke="#3fe0ff" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="672.5" y="437.5" width="82.5" height="67.5" fill="#ffffff18" stroke="#ffffffaa" stroke-dasharray="4 3"/>
+<line x1="713.8" y1="505.0" x2="725.0" y2="595.0" stroke="#ffffff" stroke-width="1"/>
+<text x="729.0" y="599.0" fill="#ffffff" font-weight="bold">1. FIRST STOP</text>
+<text x="729.0" y="613.0" fill="#ffffff">arrive ~466-478 frames after the trigger;</text>
+<text x="729.0" y="627.0" fill="#ffffff">run straight here, no pausing</text>
+<polygon points="636.9,407.4 635.7,410.3 634.4,413.2 633.1,416.1 631.8,418.9 630.4,421.7 628.9,424.5 627.4,427.3 625.9,430.0 624.3,432.7 622.6,435.4 621.0,438.0 619.2,440.7 617.4,443.2 615.6,445.8 613.8,448.3 559.8,407.7 561.0,406.1 562.2,404.5 563.3,402.9 564.4,401.3 565.4,399.6 566.4,397.9 567.4,396.2 568.4,394.5 569.3,392.8 570.2,391.1 571.1,389.3 572.0,387.5 572.8,385.8 573.6,384.0 574.3,382.1" fill="#4be08a33" stroke="#4be08a" stroke-width="1.5"/>
+<polygon points="768.4,371.4 767.8,376.6 767.1,381.8 766.3,386.9 765.4,392.1 764.5,397.2 763.4,402.4 762.3,407.5 761.1,412.6 759.8,417.6 758.4,422.7 756.9,427.7 755.3,432.7 753.7,437.7 751.9,442.6 750.1,447.5 568.0,377.6 568.7,375.9 569.3,374.2 569.9,372.4 570.4,370.7 570.9,368.9 571.4,367.2 571.9,365.4 572.3,363.6 572.7,361.8 573.1,360.0 573.4,358.2 573.7,356.4 574.0,354.6 574.2,352.8 574.4,351.0" fill="#ff5b5b30" stroke="#ff8b8b" stroke-dasharray="4 3"/>
+<polygon points="692.5,429.9 690.9,433.8 689.3,437.6 687.5,441.4 685.7,445.2 683.8,449.0 681.9,452.7 679.9,456.4 677.8,460.0 675.7,463.6 673.5,467.2 671.3,470.7 669.0,474.2 666.6,477.7 664.2,481.1 661.7,484.4 613.8,448.3 615.6,445.8 617.4,443.2 619.2,440.7 621.0,438.0 622.6,435.4 624.3,432.7 625.9,430.0 627.4,427.3 628.9,424.5 630.4,421.7 631.8,418.9 633.1,416.1 634.4,413.2 635.7,410.3 636.9,407.4" fill="#ff5b5b30" stroke="#ff8b8b" stroke-dasharray="4 3"/>
+<line x1="650.3" y1="461.6" x2="710.0" y2="295.0" stroke="#ff8b8b" stroke-width="1"/>
+<text x="714.0" y="299.0" fill="#ff8b8b" font-weight="bold">TOO FAR AWAY (over 12 u)</text>
+<text x="714.0" y="313.0" fill="#ff8b8b">the chocobo pushes you away</text>
+<text x="714.0" y="327.0" fill="#ff8b8b">from Clasko instead of into him</text>
+<line x1="599.9" y1="415.0" x2="380.0" y2="580.0" stroke="#4be08a" stroke-width="1"/>
+<text x="384.0" y="584.0" fill="#4be08a" font-weight="bold">2. STEP WEST, TALK TO HIM FROM HERE</text>
+<text x="384.0" y="598.0" fill="#4be08a">bearing 112-127 deg from the priest,</text>
+<text x="384.0" y="612.0" fill="#4be08a">8-11 u away and 4-6 u south of him</text>
+<line x1="665.0" y1="347.5" x2="650.0" y2="205.0" stroke="#ff8b8b" stroke-width="1"/>
+<text x="654.0" y="209.0" fill="#ff8b8b" font-weight="bold">TOO FAR NORTH / STILL ARRIVING</text>
+<text x="654.0" y="223.0" fill="#ff8b8b">Clasko hits you side-on and</text>
+<text x="654.0" y="237.0" fill="#ff8b8b">squeezes past: you slip between</text>
+<circle cx="619.9" cy="413.1" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="632.8" cy="402.5" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="614.4" cy="427.3" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="581.2" cy="409.8" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="571.7" cy="415.2" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="609.3" cy="400.3" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="621.3" cy="412.0" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="629.1" cy="403.4" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="627.9" cy="403.9" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="594.3" cy="396.4" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="616.8" cy="370.7" r="4.5" fill="#e8e04a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="581.3" cy="416.0" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="670.0" cy="384.8" r="4.5" fill="#e8e04a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="648.9" cy="402.0" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="665.8" cy="402.5" r="4.5" fill="#e8e04a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="734.4" cy="427.5" r="4.5" fill="#e8e04a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="601.9" cy="395.8" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="638.9" cy="437.1" r="4.5" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="617.0" cy="408.6" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="616.2" cy="386.0" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="622.0" cy="418.7" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="584.9" cy="412.5" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="612.3" cy="404.1" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="627.1" cy="447.1" r="4.5" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="599.7" cy="408.7" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="586.4" cy="425.0" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="600.9" cy="407.2" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="642.1" cy="434.5" r="4.5" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="613.5" cy="420.9" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="604.7" cy="414.4" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="624.9" cy="406.9" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="600.0" cy="423.2" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="631.6" cy="417.2" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="633.0" cy="423.3" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="610.0" cy="429.4" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="605.5" cy="403.7" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="588.9" cy="405.5" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="564.8" cy="362.9" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="640.2" cy="418.3" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="641.2" cy="419.5" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="594.1" cy="375.3" r="4.5" fill="#e8e04a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="647.2" cy="407.8" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="577.6" cy="401.7" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="638.7" cy="407.9" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="633.2" cy="422.5" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="594.5" cy="394.0" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="597.2" cy="416.4" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="604.3" cy="438.0" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="631.8" cy="429.9" r="4.5" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="639.4" cy="431.5" r="4.5" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="609.8" cy="435.8" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="629.7" cy="420.7" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="638.7" cy="417.4" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="627.2" cy="427.0" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="639.7" cy="405.2" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="649.7" cy="364.5" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="470.0" cy="340.0" r="225.0" fill="none" stroke="#f0e6c8" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="311.0" y="175.0" fill="#f0e6c8" text-anchor="end">talk range 15</text>
+<circle cx="470.0" cy="340.0" r="97.5" fill="#f0e6c833" stroke="#f0e6c8" stroke-width="1.5"/>
+<text x="470.0" y="451.5" fill="#f0e6c8" text-anchor="middle" font-size="10">no closer</text>
+<circle cx="470.0" cy="340.0" r="7" fill="#f0e6c8" stroke="#000"/>
+<text x="460.0" y="330.0" fill="#f0e6c8" text-anchor="end" font-weight="bold">priest</text>
+<line x1="-70.0" y1="715.0" x2="-70.0" y2="625.0" stroke="#ffffffaa" stroke-width="2"/>
+<polygon points="-70.0,625.0 -61.9,641.2 -78.1,641.2" fill="#ffffffaa"/>
+<text x="-65.0" y="629.0" fill="#ffffffaa">N</text>
+</g>
+<rect x="20" y="40" width="930" height="660" fill="none" stroke="#ffffff55"/>
+<text x="26" y="33" fill="#fff" font-size="13" font-weight="bold">The priest: where to stand for the pincer (all logged attempts)</text>
+<circle cx="26" cy="722.0" r="5" fill="#4be08a" stroke="#000" stroke-width="0.8"/>
+<text x="40" y="726.0" fill="#ddd">Tidus when the pincer starts (6 frames before Clasko passes): success</text>
+<circle cx="26" cy="739.0" r="5" fill="#e8e04a" stroke="#000" stroke-width="0.8"/>
+<text x="40" y="743.0" fill="#ddd">... pincer timed right, but Tidus slipped between them</text>
+<circle cx="26" cy="756.0" r="5" fill="#ff5b5b" stroke="#000" stroke-width="0.8"/>
+<text x="40" y="760.0" fill="#ddd">... pincer timed right, but Tidus stood too far away (pushed away from Clasko)</text>
+<circle cx="26" cy="773.0" r="5" fill="#ffa43a" stroke="#000" stroke-width="0.8"/>
+<text x="40" y="777.0" fill="#ddd">... Clasko too fast (release timing, not position)</text>
+<circle cx="26" cy="790.0" r="5" fill="#f0e6c866" stroke="#000" stroke-width="0.8"/>
+<text x="40" y="794.0" fill="#ddd">collision: Tidus (his centre) can get no closer than 6.5 u to the priest</text>
+<line x1="20" y1="807.0" x2="34" y2="807.0" stroke="#f0e6c8" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="40" y="811.0" fill="#ddd">priest talk range 15 (from his script; you must face him within 60 deg)</text>
+<line x1="20" y1="824.0" x2="34" y2="824.0" stroke="#4be08a" stroke-width="3"/>
+<text x="40" y="828.0" fill="#ddd">Clasko (20E5) - passes the priest first</text>
+<line x1="20" y1="841.0" x2="34" y2="841.0" stroke="#ffd24a" stroke-width="3"/>
+<text x="40" y="845.0" fill="#ddd">chocobo (5033) - must pass 6-7 frames after Clasko</text>
+<line x1="20" y1="858.0" x2="34" y2="858.0" stroke="#3fe0ff" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="40" y="862.0" fill="#ddd">Tidus in a success: first stop, step west, then carried away north-east</text>
+<text x="20" y="881.0" fill="#ddd">25/25 successes stood in the green wedge (bearing 98-126 deg, 8-12 u from the priest).</text>
+<text x="20" y="897.0" fill="#ddd">All 5 slips were north of it (bearing 102-108) and mostly further out (9-19 u): still arriving.</text>
+<text x="20" y="913.0" fill="#ddd">Too far away: 13.0 u at bearing 120 (inside the wedge angle) - the chocobo pushed Tidus away from Clasko. Successes 8-12 u.</text>
+<text x="20" y="929.0" fill="#ddd">Every slip came after pausing 21-31 frames on the way (encounter dodging): you reach the priest late and never get into the wedge.</text>
+<text x="20" y="945.0" fill="#ddd">With no pause you arrive ~30-42 frames before the pincer starts - that is your whole slack for pauses.</text>
+<text x="20" y="961.0" fill="#ddd">Not a factor: when you press talk on the priest (8-11 frames before Clasko passes every time), or his spin.</text>
+<text x="20" y="977.0" fill="#ddd">Chocobo-too-fast attempts are not shown: the chocobo arrives first and shoves Tidus wherever he stands.</text>
+</svg>
