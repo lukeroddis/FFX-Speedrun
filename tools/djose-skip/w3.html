@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip - the race to W3</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="controls"><button class="replay">Replay</button></div>
+  <div class="stage"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Chocobo's distance behind Clasko at waypoint W3, per attempt"></svg><div class="tip"></div></div>
+  <p class="note">W3 is the waypoint where Clasko and the chocobo meet on the way to the priest. Each dot is one attempt; the number above a
+    column is the release frame (frames after the trigger). Attempts where a battle cancelled the prayer are left out. FINAL FANTASY X &copy; Square Enix.</p>
+</div>
+<script src="data/attempts.js"></script>
+<script src="common.js"></script>
+<script>
+const { ease, prog, esc, VIDEO } = DS;
+const svg = document.getElementById('svg'), tip = document.querySelector('.tip');
+const OUT = {
+  success: { col: '#f4f4f6', label: 'success' },
+  priest:  { col: '#9ea3ad', label: 'race right, priest spot failed' },
+  choco:   { col: '#ffd24a', label: 'chocobo too fast' },   // character colours: chocobo yellow
+  clasko:  { col: '#4be08a', label: 'Clasko too fast' },    // Clasko green
+  battle:  { col: '#9ea3ad', label: 'battle just after release', hollow: true },
+};
+function outcome(a) {
+  if (a.stage === 'success') return 'success';
+  if (a.stage === 'priest') return 'priest';
+  if (a.detail === 'just after his release') return 'battle';
+  return a.detail === 'Clasko too fast' ? 'clasko' : 'choco';
+}
+const FIRST = 9;      // x position for "chocobo reached W3 first"
+const pts = DJOSE.attempts.filter(a => a.release && a.release > 120 && ['X', 'X-1', 'X-2'].includes(a.spot))
+  .map(a => ({ a, spot: a.spot, v: a.w3 == null ? FIRST : a.w3, o: outcome(a) }));
+const ROWS = [{ spot: 'X-1', y: 480 }, { spot: 'X', y: 700 }, { spot: 'X-2', y: 770 }];
+const sx = v => 320 + (v - 8) / (20.5 - 8) * 1180;
+const R = 6.5, STEP = 14;
+// stack dots: columns by (spot, value)
+const cols = {};
+pts.sort((p, q) => p.v - q.v || p.o.localeCompare(q.o)).forEach(p => {
+  const k = p.spot + '|' + p.v; (cols[k] = cols[k] || []).push(p); p.i = cols[k].length - 1;
+});
+const colKeys = Object.keys(cols).sort((a, b) => parseFloat(a.split('|')[1]) - parseFloat(b.split('|')[1]));
+
+function draw(t) {
+  const A = (s, d) => ease.out(prog(t, s, d)), o = [];
+  o.push(`<g opacity="${A(0, .6)}"><text x="80" y="96" fill="var(--ink)" font-size="48" font-weight="700">The race to W3</text>
+    <text x="80" y="140" fill="var(--dim)" font-size="24">How far the chocobo is behind Clasko when Clasko reaches W3 (units; touching = 14)</text></g>`);
+  // axis
+  const ga = A(.5, .6), yAx = 812;
+  o.push(`<g opacity="${ga}"><line x1="${sx(10)}" x2="${sx(20.5)}" y1="${yAx}" y2="${yAx}" stroke="var(--faint)"/>`);
+  for (let v = 10; v <= 20; v += 2) o.push(`<line x1="${sx(v)}" x2="${sx(v)}" y1="${yAx}" y2="${yAx + 8}" stroke="var(--faint)"/><text x="${sx(v)}" y="${yAx + 32}" text-anchor="middle" fill="var(--dim)" font-size="20">${v}</text>`);
+  o.push(`<text x="${sx(FIRST)}" y="${yAx + 32}" text-anchor="middle" fill="var(--dim)" font-size="18">first</text>
+    <text x="${sx(20.5)}" y="${yAx + 62}" text-anchor="end" fill="var(--dim)" font-size="19">chocobo's distance behind Clasko at W3 (units) — “first”: the chocobo got there first</text></g>`);
+  ROWS.forEach((r, i) => o.push(`<g opacity="${A(.6 + i * .15, .5)}"><text x="80" y="${r.y - 4}" fill="var(--ink)" font-size="28" font-weight="700">${r.spot}</text>
+    <text x="80" y="${r.y + 24}" fill="var(--dim)" font-size="18">Crusader stop</text>
+    <line x1="${sx(8.4)}" x2="${sx(20.5)}" y1="${r.y + 12}" y2="${r.y + 12}" stroke="var(--line)"/></g>`));
+  // dots, column by column
+  colKeys.forEach((k, ci) => {
+    const c = cols[k], [spot, vs] = k.split('|'), row = ROWS.find(r => r.spot === spot), x = sx(+vs), t0 = 1.2 + ci * 0.32;
+    c.forEach(p => {
+      const g = ease.back(prog(t, t0 + p.i * 0.04, .35)); if (g <= 0) return;
+      const y = row.y - p.i * STEP, O = OUT[p.o];
+      o.push(`<circle cx="${x}" cy="${y}" r="${R * Math.min(1, g)}" fill="${O.hollow ? 'none' : O.col}" stroke="${O.hollow ? O.col : 'var(--bg)'}" stroke-width="${O.hollow ? 2.5 : 2}" data-k="${k}"/>`);
+    });
+    const rels = [...new Set(c.map(p => p.a.release))].sort().join('/');
+    const v = +vs, crowded = colKeys.some(k2 => k2 !== k && k2.split('|')[0] === spot && Math.abs(+k2.split('|')[1] - v) < 0.7);
+    if (c.length >= 3 || !crowded)
+      o.push(`<text x="${x}" y="${row.y - c.length * STEP - 6}" text-anchor="middle" fill="var(--dim)" font-size="17" opacity="${A(t0 + .3, .4)}">${rels}</text>`);
+    o.push(`<rect x="${x - 14}" y="${row.y - c.length * STEP - 24}" width="28" height="${c.length * STEP + 40}" fill="transparent" data-k="${k}"/>`);
+  });
+  // legend
+  const gl = A(6.6, .5);
+  o.push(`<g opacity="${gl}">${Object.values(OUT).map((O, i) => {
+    const x = 90 + i * 270; return `<circle cx="${x}" cy="200" r="${R}" fill="${O.hollow ? 'none' : O.col}" stroke="${O.hollow ? O.col : 'none'}" stroke-width="2.5"/>
+      <text x="${x + 16}" y="206" fill="var(--dim)" font-size="18">${O.label}</text>`; }).join('')}</g>`);
+  const fin = ease.back(prog(t, 7.6, .6));
+  if (fin > 0) o.push(`<g opacity="${Math.min(1, fin)}"><text x="1520" y="96" text-anchor="end" fill="var(--ink)" font-size="36" font-weight="800">Same release, same race</text>
+    <text x="1520" y="136" text-anchor="end" fill="var(--dim)" font-size="22">each stop has exactly one gap that works</text></g>`);
+  svg.innerHTML = o.join('');
+}
+
+const G = DS.graphic({ duration: 11, draw });
+if (!VIDEO) {
+  document.querySelector('.replay').onclick = () => G.replay(1);
+  svg.addEventListener('mousemove', e => {
+    const h = e.target.closest('[data-k]'); if (!h) { tip.style.display = 'none'; return; }
+    const c = cols[h.dataset.k], [spot, v] = h.dataset.k.split('|'), box = svg.getBoundingClientRect(), n = {};
+    c.forEach(p => n[OUT[p.o].label] = (n[OUT[p.o].label] || 0) + 1);
+    tip.innerHTML = `<b>${spot}, ${+v === FIRST ? 'chocobo reached W3 first' : v + ' u behind'}</b><br>release ${[...new Set(c.map(p => p.a.release))].join(' / ')}` +
+      Object.entries(n).map(([k, x]) => `<br>${x} × ${esc(k)}`).join('');
+    tip.style.display = 'block'; tip.style.left = Math.min(e.clientX - box.left + 16, box.width - 240) + 'px'; tip.style.top = (e.clientY - box.top + 16) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => tip.style.display = 'none');
+}
+</script>
+</body>
+</html>

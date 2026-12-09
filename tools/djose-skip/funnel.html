@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip - where attempts are lost</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="controls">
+    <span>Encounters <span class="chips" data-key="enc"><button data-v="all" aria-pressed="true">All</button><button data-v="off">Off</button><button data-v="on">On</button></span></span>
+    <span>Crusader stop <span class="chips" data-key="spot"><button data-v="all" aria-pressed="true">All</button><button data-v="X">X</button><button data-v="X-1">X-1</button></span></span>
+    <button class="replay">Replay</button>
+  </div>
+  <div class="stage"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Funnel of Djose Skip attempts by where they were lost"></svg><div class="tip"></div></div>
+  <p class="note">Practice attempts on the PC HD version, logged frame by frame. Each row keeps the attempts that got past that step;
+    the red part is what was lost there. FINAL FANTASY X &copy; Square Enix.</p>
+</div>
+<script src="data/attempts.js"></script>
+<script src="common.js"></script>
+<script>
+const { ease, prog, esc, VIDEO } = DS;
+const svg = document.getElementById('svg'), tip = document.querySelector('.tip');
+const filt = { enc: 'all', spot: 'all' };
+
+const ROWS = [
+  { stage: null, label: 'All attempts', sub: 'practice runs, PC HD' },
+  { stage: 'overstep', label: 'Crusader stopped in time', sub: 'final talk before he walked past X', lost: 'overstepped' },
+  { stage: 'battle', label: 'No battle in the danger window', sub: 'final talk → 8 frames after his release', lost: 'battle' },
+  { stage: 'release', label: 'Right release frame', sub: 'one frame: 132 on X, 136 on X-1', lost: 'wrong release' },
+  { stage: 'priest', label: 'Good priest spot = SUCCESS', sub: 'carried past the priest', lost: 'priest spot' },
+];
+
+function compute() {
+  const a = DJOSE.attempts.filter(x => (filt.enc === 'all' || x.enc === filt.enc) && (filt.spot === 'all' || x.spot === filt.spot));
+  let left = a.length;
+  return { n: a.length, rows: ROWS.map(r => {
+    const lostList = r.stage ? a.filter(x => x.stage === r.stage) : [];
+    const prev = left; left -= lostList.length;
+    const det = {}; lostList.forEach(x => det[x.detail] = (det[x.detail] || 0) + 1);
+    return { ...r, prev, keep: left, lostN: lostList.length, det };
+  }) };
+}
+let D = compute();
+
+// layout (viewBox units)
+const L = { x: 600, w: 820, top: 250, gap: 122, h: 58 };
+const pct = (v, n) => n ? Math.round(100 * v / n) + '%' : '-';
+
+function draw(t) {
+  const n = D.n, W = v => n ? v / n * L.w : 0, o = [];
+  const ti = ease.out(prog(t, 0, 0.7));
+  o.push(`<g opacity="${ti}" transform="translate(0 ${(1 - ti) * 14})">
+    <text x="80" y="104" fill="var(--ink)" font-size="50" font-weight="700">Where Djose Skip attempts are lost</text>
+    <text x="80" y="150" fill="var(--dim)" font-size="25">${n} logged practice attempts, in the order the skip happens</text></g>`);
+
+  D.rows.forEach((r, i) => {
+    const y = L.top + i * L.gap;
+    const start = i === 0 ? 0.6 : 1.7 + (i - 1) * 1.25;
+    const appear = ease.out(prog(t, start, 0.4));
+    if (appear <= 0) return;
+    let solid, count;
+    if (i === 0) { const g = ease.out(prog(t, start, 0.9)); solid = W(r.keep) * g; count = Math.round(r.keep * g); }
+    else { const s = ease.inOut(prog(t, start + 0.35, 0.7)); solid = W(r.prev) + (W(r.keep) - W(r.prev)) * s; count = Math.round(r.prev + (r.keep - r.prev) * s); }
+    const lostA = i === 0 ? 0 : ease.out(prog(t, start + 0.6, 0.5));
+    const last = i === ROWS.length - 1, col = last ? 'var(--ok)' : 'var(--bar)';
+    o.push(`<g opacity="${appear}" data-row="${i}">`);
+    o.push(`<rect x="40" y="${y - 50}" width="1520" height="${L.gap - 6}" fill="transparent" class="hit" data-row="${i}"/>`);
+    o.push(`<text x="80" y="${y + 6}" fill="var(--ink)" font-size="28" font-weight="600">${esc(r.label)}</text>`);
+    o.push(`<text x="80" y="${y + 40}" fill="var(--dim)" font-size="20">${esc(r.sub)}</text>`);
+    if (i > 0 && r.lostN) {
+      o.push(`<rect x="${L.x + W(r.keep)}" y="${y - 26}" width="${Math.max(0, W(r.prev) - W(r.keep))}" height="${L.h}" rx="5" fill="var(--lost)" opacity="${0.22 * lostA}"/>`);
+      const det = Object.entries(r.det).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(' · ');
+      o.push(`<text x="${L.x + 2}" y="${y + 60}" fill="var(--lost)" font-size="20" opacity="${lostA}">−${r.lostN} ${esc(r.lost)}${r.lostN && Object.keys(r.det).length > 1 ? ': ' + esc(det) : ''}</text>`);
+    }
+    if (solid > 0.5) o.push(`<rect x="${L.x}" y="${y - 26}" width="${solid}" height="${L.h}" rx="5" fill="${col}"/>`);
+    const inside = solid > 150;
+    o.push(`<text x="${inside ? L.x + 18 : L.x + solid + 14}" y="${y + 14}" fill="${inside ? '#0d1117' : 'var(--ink)'}" font-size="32" font-weight="700">${count}<tspan font-size="22" font-weight="600" dx="10" opacity="0.75">${pct(count, n)}</tspan></text>`);
+    o.push(`</g>`);
+  });
+
+  const fin = ease.back(prog(t, 7.0, 0.6)), last = D.rows[D.rows.length - 1];
+  if (fin > 0) o.push(`<g opacity="${Math.min(1, fin)}" transform="translate(1520 104) scale(${0.85 + 0.15 * fin}) translate(-1520 -104)">
+    <text x="1520" y="104" text-anchor="end" fill="var(--ok)" font-size="58" font-weight="800">${pct(last.keep, n)} success</text>
+    <text x="1520" y="150" text-anchor="end" fill="var(--dim)" font-size="25">${last.keep} of ${n} attempts</text></g>`);
+  svg.innerHTML = o.join('');
+}
+
+const G = DS.graphic({ duration: 10, draw });
+
+// ---- interaction (site mode)
+if (!VIDEO) {
+  document.querySelectorAll('.chips').forEach(c => c.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    c.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    filt[c.dataset.key] = b.dataset.v; D = compute(); G.replay(4);
+  }));
+  document.querySelector('.replay').onclick = () => G.replay(1);
+  svg.addEventListener('mousemove', e => {
+    const h = e.target.closest('[data-row]'); if (!h) { tip.style.display = 'none'; return; }
+    const r = D.rows[+h.dataset.row], box = svg.getBoundingClientRect();
+    let html = `<b>${esc(r.label)}</b><br>${r.keep} of ${D.n} still in (${pct(r.keep, D.n)})`;
+    if (r.stage) html += `<br><span class="muted">lost here: ${r.lostN} of ${r.prev} (${pct(r.lostN, r.prev)})</span>` +
+      Object.entries(r.det).map(([k, v]) => `<br>&nbsp;&nbsp;${v} × ${esc(k)}`).join('');
+    if (r.stage === 'overstep' && filt.spot !== 'all') html += '<br><span class="muted">(oversteps are not tied to a stop, so a stop filter hides them)</span>';
+    tip.innerHTML = html; tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX - box.left + 16, box.width - 260) + 'px'; tip.style.top = (e.clientY - box.top + 16) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => tip.style.display = 'none');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip - the timing equation</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="controls">
+    <span>Crusader stop <span class="chips" data-key="spot"><button data-v="X-1" aria-pressed="true">X-1</button><button data-v="X">X</button></span></span>
+    <span>His script <span class="chips" data-key="script" id="scripts"></span></span>
+    <span>Your start <span class="chips" data-key="start"><button data-v="26" aria-pressed="true">+26</button><button data-v="27">+27</button></span></span>
+    <button class="replay">Replay</button>
+  </div>
+  <div class="stage"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Timeline of the frames from the final talk to the chocobo's release"></svg></div>
+  <p class="note">Frames at the game's ~30 fps, counted from the final talk. His script is the 181-frame prayer plus his turn back,
+    which takes as long as his turn towards you did. FINAL FANTASY X &copy; Square Enix.</p>
+</div>
+<script src="common.js"></script>
+<script>
+const { ease, prog, VIDEO } = DS;
+const svg = document.getElementById('svg');
+const SPOTS = {
+  'X-1': { scripts: [188, 189], run: 26, cells: { 134: 'chocobo too fast', 135: 'chocobo too fast', 136: 'SUCCESS', 137: 'Clasko too fast', 138: 'Clasko too fast' } },
+  'X':   { scripts: [182, 183, 184, 185, 186], run: 25, cells: { 130: 'chocobo too fast', 131: 'chocobo too fast', 132: 'SUCCESS', 133: 'Clasko too fast', 134: 'Clasko too fast', 135: 'Clasko too fast' } },
+};
+const st = { spot: 'X-1', script: 188, start: 26 };
+let animStart = true;     // video: the second act moves the start from +26 to +27
+
+const X0 = 120, PX = 6.4;                 // frame -> x
+const fx = f => X0 + f * PX;
+const COL = { crus: '#c58bff', crus2: '#8e5fc4', text: '#6a6f9e', run: '#3fe0ff', trig: '#ff5bd1', choco: '#ffd24a', ok: 'var(--ok)', bad: 'var(--lost)' };
+
+function verdict(spot, rel) {
+  const c = SPOTS[spot].cells[rel];
+  if (c) return c;
+  const ok = Object.keys(SPOTS[spot].cells).find(k => SPOTS[spot].cells[k] === 'SUCCESS');
+  return rel < ok ? 'chocobo too fast' : 'Clasko too fast';
+}
+
+function draw(t) {
+  const S = SPOTS[st.spot], script = st.script, run = S.run;
+  // act 2 (video and replay): the start slips from +26 to +27
+  const slip = VIDEO || animStart ? ease.inOut(prog(t, 8.2, 0.9)) : 0;
+  const start = VIDEO ? 26 + slip : st.start + (animStart && st.start === 26 ? slip : 0);
+  const startI = Math.round(start), trig = start + run, rel = script - startI - run;
+  const o = [];
+  const A = (s, d) => ease.out(prog(t, s, d));
+
+  o.push(`<g opacity="${A(0, .6)}"><text x="80" y="96" fill="var(--ink)" font-size="48" font-weight="700">The timing equation</text>
+    <text x="80" y="140" fill="var(--dim)" font-size="24">Everything is counted in frames from your final talk with the purple Crusader (${st.spot} stop)</text></g>`);
+
+  // axis
+  const ax = A(.3, .6), yA = 640;
+  o.push(`<g opacity="${ax}"><line x1="${fx(0)}" x2="${fx(210)}" y1="${yA}" y2="${yA}" stroke="var(--faint)"/>`);
+  for (let f = 0; f <= 210; f += 25) o.push(`<line x1="${fx(f)}" x2="${fx(f)}" y1="${yA}" y2="${yA + 8}" stroke="var(--faint)"/><text x="${fx(f)}" y="${yA + 32}" text-anchor="middle" fill="var(--dim)" font-size="20">${f}</text>`);
+  o.push(`<text x="${fx(210)}" y="${yA + 62}" text-anchor="end" fill="var(--dim)" font-size="20">frames after the final talk</text></g>`);
+
+  // row 1: the Crusader
+  const y1 = 250, g1 = A(.8, 1.4);
+  o.push(`<text x="80" y="${y1 - 22}" fill="${COL.crus}" font-size="24" font-weight="600" opacity="${A(.6, .5)}">Crusader</text>`);
+  o.push(`<rect x="${fx(0)}" y="${y1}" width="${181 * PX * g1}" height="46" rx="5" fill="${COL.crus}"/>`);
+  if (g1 > .5) o.push(`<text x="${fx(90)}" y="${y1 + 31}" text-anchor="middle" fill="#14101a" font-size="22" font-weight="700" opacity="${A(1.6, .4)}">prayer: 181 frames</text>`);
+  const g1b = A(2.1, .5);
+  o.push(`<rect x="${fx(181)}" y="${y1}" width="${(script - 181) * PX * g1b}" height="46" rx="3" fill="${COL.crus2}"/>`);
+  o.push(`<g opacity="${A(2.4, .4)}"><text x="${fx(script) + 12}" y="${y1 + 20}" fill="var(--ink)" font-size="20">turn back</text>
+    <text x="${fx(script) + 12}" y="${y1 + 44}" fill="var(--dim)" font-size="20">+${script - 181} = ${script}</text></g>`);
+
+  // row 2: Tidus
+  const y2 = 400, g2 = A(2.9, .8);
+  o.push(`<text x="80" y="${y2 - 22}" fill="${COL.run}" font-size="24" font-weight="600" opacity="${A(2.7, .5)}">Tidus</text>`);
+  o.push(`<rect x="${fx(0)}" y="${y2}" width="${start * PX * g2}" height="46" rx="5" fill="${COL.text}"/>`);
+  if (g2 > .6) o.push(`<text x="${fx(start / 2)}" y="${y2 + 31}" text-anchor="middle" fill="var(--ink)" font-size="20" opacity="${A(3.3, .4)}">text up: +${startI}</text>`);
+  const g3 = A(3.7, .7);
+  o.push(`<rect x="${fx(start)}" y="${y2}" width="${run * PX * g3}" height="46" rx="3" fill="${COL.run}"/>`);
+  if (g3 > .6) o.push(`<text x="${fx(start + run / 2)}" y="${y2 + 31}" text-anchor="middle" fill="#1a1500" font-size="20" font-weight="700">run ${run}</text>`);
+
+  // trigger line and the release count
+  const g4 = A(4.5, .5);
+  o.push(`<g opacity="${g4}"><line x1="${fx(trig)}" x2="${fx(trig)}" y1="${y1 - 40}" y2="${yA}" stroke="${COL.trig}" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="${fx(trig) - 10}" y="${y2 + 90}" text-anchor="end" fill="${COL.trig}" font-size="22" font-weight="600">trigger: chocobo</text>
+    <text x="${fx(trig) - 10}" y="${y2 + 116}" text-anchor="end" fill="${COL.trig}" font-size="22" font-weight="600">and Clasko spawn</text></g>`);
+  const g5 = A(5.2, .9), y3 = 540;
+  o.push(`<g opacity="${A(5.1, .3)}"><line x1="${fx(trig)}" x2="${fx(trig) + (fx(script) - fx(trig)) * g5}" y1="${y3}" y2="${y3}" stroke="${COL.choco}" stroke-width="4"/>
+    <circle cx="${fx(script)}" cy="${y3}" r="${7 * A(6, .3)}" fill="${COL.choco}"/>
+    <line x1="${fx(script)}" x2="${fx(script)}" y1="${y1 + 46}" y2="${y3}" stroke="${COL.choco}" stroke-dasharray="3 5" opacity="${A(6, .3)}"/></g>`);
+  o.push(`<text x="${(fx(trig) + fx(script)) / 2}" y="${y3 - 16}" text-anchor="middle" fill="${COL.choco}" font-size="24" font-weight="700" opacity="${A(5.8, .4)}">chocobo held for ${rel} frames</text>`);
+
+  // the equation
+  const g6 = A(6.4, .6), v = verdict(st.spot, rel), ok = v === 'SUCCESS';
+  o.push(`<g opacity="${g6}" transform="translate(0 ${(1 - g6) * 10})">
+    <text x="80" y="790" fill="var(--dim)" font-size="26">release = script − start − run</text>
+    <text x="80" y="840" fill="var(--ink)" font-size="40" font-weight="700"><tspan fill="${ok ? 'var(--ok)' : 'var(--lost)'}">${rel}</tspan> = ${script} − ${startI} − ${run}</text></g>`);
+
+  // the one-frame window
+  const keys = Object.keys(S.cells).map(Number), g7 = A(7, .6), cw = 128, cx0 = 1500 - keys.length * cw;
+  o.push(`<g opacity="${g7}"><text x="${cx0}" y="752" fill="var(--dim)" font-size="22">chocobo released this many frames after the trigger</text>`);
+  keys.forEach((k, i) => {
+    const c = S.cells[k], x = cx0 + i * cw, cur = k === rel, good = c === 'SUCCESS';
+    const fill = good ? '#4be08a' : '#3a2a2e';
+    o.push(`<rect x="${x + 3}" y="770" width="${cw - 6}" height="84" rx="6" fill="${fill}" opacity="${good ? 0.9 : 1}" stroke="${cur ? 'var(--ink)' : 'none'}" stroke-width="4"/>
+      <text x="${x + cw / 2}" y="810" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--ink)'}" font-size="30" font-weight="700">${k}</text>
+      <text x="${x + cw / 2}" y="838" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--lost)'}" font-size="15">${c === 'SUCCESS' ? 'success' : c.replace(' too fast', ' fast')}</text>`);
+  });
+  o.push(`</g>`);
+  if ((VIDEO || animStart) && t > 8.2) {
+    const g8 = A(9.2, .5);
+    o.push(`<text x="1520" y="104" text-anchor="end" fill="var(--lost)" font-size="36" font-weight="700" opacity="${g8}">Text closes 1 frame later</text>
+      <text x="1520" y="144" text-anchor="end" fill="var(--dim)" font-size="24" opacity="${g8}">→ release ${rel}: ${v}</text>`);
+  }
+  svg.innerHTML = o.join('');
+}
+
+const G = DS.graphic({ duration: 12, draw });
+
+if (!VIDEO) {
+  animStart = false;
+  const scripts = document.getElementById('scripts');
+  function setScripts() {
+    scripts.innerHTML = SPOTS[st.spot].scripts.map((s, i) => `<button data-v="${s}" aria-pressed="${s === st.script}">${s}</button>`).join('');
+  }
+  setScripts();
+  document.querySelectorAll('.chips').forEach(c => c.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    c.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const k = c.dataset.key; animStart = false;
+    st[k] = k === 'spot' ? b.dataset.v : +b.dataset.v;
+    if (k === 'spot') { st.script = SPOTS[st.spot].scripts[st.spot === 'X' ? 1 : 0]; setScripts(); }
+    draw(12);
+  }));
+  document.querySelector('.replay').onclick = () => { animStart = true; st.start = 26; document.querySelectorAll('[data-key=start] button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === '26')); G.replay(1); };
+}
+</script>
+</body>
+</html>

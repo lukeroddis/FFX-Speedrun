@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip - the start coin flip</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="controls"><button class="replay">Replay</button></div>
+  <div class="stage"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Which frame the text closes on, by input method"></svg><div class="tip"></div></div>
+  <p class="note">Left: illustration of how turbo presses meet the first frame the text can be closed. Right: logged starts from practice
+    attempts (frames from the final talk until Tidus moves). FINAL FANTASY X &copy; Square Enix.</p>
+</div>
+<script src="data/attempts.js"></script>
+<script src="common.js"></script>
+<script>
+const { ease, prog, esc, VIDEO } = DS;
+const svg = document.getElementById('svg'), tip = document.querySelector('.tip');
+const C26 = '#4be08a', C27 = '#ffb547', C28 = '#ff6b6b';
+
+const METHODS = ['turbo 67ms', 'turbo 33ms', 'two turbos 67ms', 'timed press'];
+const NAMES = { 'turbo 67ms': 'Turbo 67 ms', 'turbo 33ms': 'Turbo 33 ms', 'two turbos 67ms': 'Two turbos 67 ms', 'timed press': 'Timed press' };
+const rows = METHODS.map(m => {
+  const a = DJOSE.attempts.filter(x => x.method === m && x.start);
+  const c = s => a.filter(x => x.start === s).length;
+  return { m, n: a.length, s26: c(26), s27: c(27), s28: a.filter(x => x.start >= 28).length };
+}).filter(r => r.n);
+const turbo = rows.filter(r => r.m.includes('turbo'));
+const T26 = turbo.reduce((s, r) => s + r.s26, 0), TN = turbo.reduce((s, r) => s + r.n, 0);
+
+function draw(t) {
+  const A = (s, d) => ease.out(prog(t, s, d)), o = [];
+  o.push(`<g opacity="${A(0, .6)}"><text x="80" y="96" fill="var(--ink)" font-size="48" font-weight="700">The coin flip: +26 or +27?</text>
+    <text x="80" y="140" fill="var(--dim)" font-size="24">The frame the text closes on decides the release - and you can't control it with turbo</text></g>`);
+
+  // ---- left: illustration
+  const F0 = 22, NF = 9, cw = 66, x0 = 120, yH = 250;
+  const fx = f => x0 + (f - F0) * cw;
+  o.push(`<g opacity="${A(.4, .5)}"><text x="${x0}" y="${yH - 30}" fill="var(--dim)" font-size="20">ILLUSTRATION · frames after the final talk</text>`);
+  for (let f = F0; f < F0 + NF; f++) {
+    const open = f >= 26;
+    o.push(`<rect x="${fx(f) + 2}" y="${yH}" width="${cw - 4}" height="44" rx="4" fill="${open ? '#2b4a3a' : '#2a2d35'}"/>
+      <text x="${fx(f) + cw / 2}" y="${yH + 29}" text-anchor="middle" fill="${open ? 'var(--ink)' : 'var(--faint)'}" font-size="20">${f}</text>`);
+  }
+  o.push(`<text x="${fx(26)}" y="${yH + 74}" fill="${C26}" font-size="19">the text can be closed from frame 26 on</text></g>`);
+  // playhead
+  const ph = F0 + (NF) * prog(t, 1.2, 2.6);
+  const rowsI = [{ y: yH + 150, label: 'turbo, phase A', presses: [22, 24, 26, 28, 30], col: C26, res: '+26' },
+                 { y: yH + 270, label: 'turbo, phase B', presses: [23, 25, 27, 29], col: C27, res: '+27' }];
+  rowsI.forEach((r, i) => {
+    o.push(`<g opacity="${A(.9 + i * .2, .5)}"><text x="${x0}" y="${r.y - 26}" fill="var(--ink)" font-size="22" font-weight="600">${r.label}</text>
+      <line x1="${fx(F0)}" x2="${fx(F0 + NF)}" y1="${r.y + 22}" y2="${r.y + 22}" stroke="var(--line)"/></g>`);
+    const first = r.presses.find(p => p >= 26);
+    r.presses.forEach(p => {
+      if (p + 0.5 > ph) return;
+      const hit = p === first, ign = p < 26;
+      o.push(`<rect x="${fx(p) + 5}" y="${r.y}" width="${cw - 10}" height="44" rx="6" fill="${hit ? r.col : ign ? '#3a3d46' : '#6a6f9e'}"/>
+        <text x="${fx(p) + cw / 2}" y="${r.y + 29}" text-anchor="middle" fill="${hit ? '#0d1117' : 'var(--dim)'}" font-size="15" font-weight="700">press</text>`);
+    });
+    if (ph > first + 0.6) {
+      const g = A(1.2 + (first + 0.6 - F0) / NF * 2.6, .4);
+      o.push(`<text x="${fx(F0 + NF) + 16}" y="${r.y + 31}" fill="${r.col}" font-size="30" font-weight="800" opacity="${g}">start ${r.res}</text>`);
+    }
+  });
+  if (ph < F0 + NF) o.push(`<line x1="${fx(ph)}" x2="${fx(ph)}" y1="${yH - 8}" y2="${yH + 320}" stroke="var(--ink)" stroke-width="2" opacity=".55"/>`);
+  o.push(`<g opacity="${A(4, .6)}"><text x="${x0}" y="${yH + 380}" fill="var(--dim)" font-size="21">Turbo makes a new press every 2nd frame, so it hits frame 26 or 27</text>
+    <text x="${x0}" y="${yH + 410}" fill="var(--dim)" font-size="21">depending on its phase, which drifts every ~30 frames: effectively random.</text>
+    <text x="${x0}" y="${yH + 440}" fill="var(--dim)" font-size="21">Holding the button doesn't close the text; two turbos merge into one.</text></g>`);
+
+  // ---- right: logged starts by method
+  const X0 = 960, BW = 560, yR = 250, gap = 108;
+  o.push(`<text x="${X0}" y="${yR - 62}" fill="var(--dim)" font-size="20" opacity="${A(4.4, .5)}">YOUR LOGGED STARTS</text>`);
+  rows.forEach((r, i) => {
+    const y = yR + i * gap, g = ease.inOut(prog(t, 4.8 + i * .35, .9)), ap = A(4.6 + i * .35, .4);
+    const w26 = r.s26 / r.n * BW * g, w27 = r.s27 / r.n * BW * g, w28 = r.s28 / r.n * BW * g;
+    o.push(`<g opacity="${ap}" data-row="${i}"><rect x="${X0 - 20}" y="${y - 40}" width="${BW + 60}" height="${gap - 4}" fill="transparent" data-row="${i}"/>
+      <text x="${X0}" y="${y - 10}" fill="var(--ink)" font-size="22" font-weight="600">${esc(NAMES[r.m])} <tspan fill="var(--dim)" font-weight="400" font-size="19">(${r.n} starts)</tspan></text>
+      <rect x="${X0}" y="${y}" width="${w26}" height="40" rx="4" fill="${C26}"/>
+      <rect x="${X0 + w26 + (w27 ? 2 : 0)}" y="${y}" width="${Math.max(0, w27 - 2)}" height="40" fill="${C27}"/>
+      <rect x="${X0 + w26 + w27 + (w28 ? 2 : 0)}" y="${y}" width="${Math.max(0, w28 - 2)}" height="40" rx="4" fill="${C28}"/>
+      <text x="${X0 + 10}" y="${y + 28}" fill="#0d1117" font-size="19" font-weight="700" opacity="${A(5.6 + i * .35, .3)}">${Math.round(100 * r.s26 / r.n)}% on +26</text></g>`);
+  });
+  const ly = yR + rows.length * gap + 4;
+  o.push(`<line x1="${X0 + BW / 2}" x2="${X0 + BW / 2}" y1="${yR - 6}" y2="${ly - 30}" stroke="var(--ink)" stroke-dasharray="4 5" opacity="${.5 * A(6.4, .5)}"/>
+    <text x="${X0 + BW / 2}" y="${ly - 8}" text-anchor="middle" fill="var(--dim)" font-size="18" opacity="${A(6.4, .5)}">50%</text>`);
+  o.push(`<g opacity="${A(6.6, .5)}">${[['+26', C26], ['+27', C27], ['+28 or later', C28]].map(([l, c], i) =>
+    `<rect x="${X0 + i * 150}" y="${ly + 16}" width="16" height="16" rx="3" fill="${c}"/><text x="${X0 + 24 + i * 150}" y="${ly + 30}" fill="var(--dim)" font-size="19">${l}</text>`).join('')}</g>`);
+
+  const fin = ease.back(prog(t, 7.4, .6));
+  if (fin > 0) o.push(`<g opacity="${Math.min(1, fin)}"><text x="1520" y="96" text-anchor="end" fill="var(--ink)" font-size="40" font-weight="800">${Math.round(100 * T26 / TN)}% on +26</text>
+    <text x="1520" y="138" text-anchor="end" fill="var(--dim)" font-size="22">${T26} of ${TN} turbo starts: a coin flip</text></g>`);
+  svg.innerHTML = o.join('');
+}
+
+const G = DS.graphic({ duration: 11, draw });
+if (!VIDEO) {
+  document.querySelector('.replay').onclick = () => G.replay(1);
+  svg.addEventListener('mousemove', e => {
+    const h = e.target.closest('[data-row]'); if (!h) { tip.style.display = 'none'; return; }
+    const r = rows[+h.dataset.row], box = svg.getBoundingClientRect();
+    tip.innerHTML = `<b>${esc(NAMES[r.m])}</b><br>+26: ${r.s26}<br>+27: ${r.s27}` + (r.s28 ? `<br>+28 or later: ${r.s28}` : '') + `<br><span class="muted">${r.n} starts</span>`;
+    tip.style.display = 'block'; tip.style.left = Math.min(e.clientX - box.left + 16, box.width - 200) + 'px'; tip.style.top = (e.clientY - box.top + 16) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => tip.style.display = 'none');
+}
+</script>
+</body>
+</html>

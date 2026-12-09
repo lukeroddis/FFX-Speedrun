@@ -66,6 +66,8 @@ tools/
   map-editor.html     Trace area maps over a screenshot, and save them as map files
   grid-editor.html    The Sphere Grid editor (tracing, editing, label layout)
   grid-detect.js      Auto-detection of nodes, types and links from a reference image
+  djose-skip/         Djose Skip, by the numbers: five graphics and a top-down replay of logged attempts.
+                      Copied here by publish_site.py in the separate Djose Skip research project; index.html is this site's own.
 ```
 
 ## Running it locally

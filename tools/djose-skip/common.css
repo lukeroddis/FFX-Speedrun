@@ -1,0 +1,30 @@
+:root {
+  --bg: #11132a; --panel: #1b1e3d; --ink: #eef0ff; --dim: #a8acd6; --faint: #6a6f9e; --line: #2f3466;
+  /* character colours, as in the replay: Tidus cyan, chocobo yellow, Clasko green, Elma red, Crusader purple */
+  --tidus: #3fe0ff; --choco: #ffd24a; --clasko: #4be08a; --elma: #ff5b5b; --crus: #c58bff;
+  --bar: #5fb4ff; --lost: #ff6b6b; --ok: #4be08a; --accent: #ffd24a;
+  font-family: "Ubuntu", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 18px 40px; }
+.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 0 0 12px; font-size: 14px; color: var(--dim); }
+.chips { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.chips button { background: transparent; color: var(--dim); border: 0; padding: 6px 12px; font: inherit; cursor: pointer; }
+.chips button + button { border-left: 1px solid var(--line); }
+.chips button[aria-pressed="true"] { background: #2c313b; color: var(--ink); }
+.chips button:hover { color: var(--ink); }
+.replay { background: transparent; border: 1px solid var(--line); color: var(--dim); border-radius: 7px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--bg); border-radius: 10px; }
+.stage svg { width: 100%; height: 100%; display: block; }
+.tip { position: absolute; pointer-events: none; background: #0d0f13f0; border: 1px solid var(--line); border-radius: 7px;
+       padding: 8px 11px; font-size: 13px; line-height: 1.45; color: var(--ink); min-width: 180px; display: none; z-index: 2; }
+.tip .muted { color: var(--dim); }
+.note { color: var(--dim); font-size: 13px; margin-top: 10px; }
+
+/* video mode: a bare 1920x1080 stage */
+html.video body { width: 1920px; height: 1080px; overflow: hidden; }
+html.video .wrap { max-width: none; padding: 0; }
+html.video .controls, html.video .note, html.video .tip { display: none !important; }
+html.video .stage { width: 1920px; height: 1080px; border-radius: 0; }
+html.alpha body, html.alpha .stage { background: transparent; }

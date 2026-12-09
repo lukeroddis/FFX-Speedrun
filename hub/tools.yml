@@ -19,3 +19,7 @@ map-editor:
   name: Map Editor
   link: tools/map-editor.html
   about: Trace an area map for the notes over a screenshot of the in-game map, with the trails, the route and the chests that matter. Copy the result into the notes.
+djose-skip:
+  name: Djose Skip, by the numbers
+  link: tools/djose-skip/
+  about: How the Djose Skip works, measured frame by frame from practice logs. Where attempts are lost, why exactly one release frame works, and a top-down replay of every attempt.

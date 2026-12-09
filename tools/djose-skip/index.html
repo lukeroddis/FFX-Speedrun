@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip, by the numbers – Final Fantasy X Speedrun</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/logo/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/logo/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/logo/apple-touch-icon.png">
+<meta name="description" content="How the Djose Skip works, from frame-by-frame practice logs: where attempts are lost, the timing equation, and a replay of every attempt.">
+<link rel="stylesheet" href="../../assets/hub.css">
+<script src="../../assets/notes-config.js"></script>
+<script src="../../assets/hub.js"></script>
+<style>
+  /* the graphics are their own pages, drawn on the site's dark colours; each reports its height so the frames never scroll */
+  .graphic { margin: 0 0 40px; }
+  .graphic h2.section { margin-top: 0; }
+  .graphic p { margin: -6px 0 12px; }
+  .graphic iframe { width: 100%; height: 640px; border: 1px solid var(--border); border-radius: 12px; display: block; background: #11132a; }
+  .note { font-size: .88rem; }
+</style>
+</head>
+<body>
+<div class="page-head"><div class="wrap">
+  <h1>Djose Skip, by the numbers</h1>
+  <p>How the skip works, measured frame by frame across logged practice attempts on the PC HD version:
+     where attempts are lost, why exactly one release frame works, and a replay of every attempt.</p>
+  <div class="actions">
+    <a class="btn primary" href="replay.html">Open the top-down replay</a>
+    <a class="btn ghost" href="../../skips/djose-skip/">The skip's guide</a>
+  </div>
+</div></div>
+<main class="wrap">
+  <section class="graphic"><h2 class="section">Where attempts are lost</h2>
+    <p class="muted">Every attempt, step by step through the skip. Filter by encounters and Crusader stop.</p>
+    <iframe scrolling="no" src="funnel.html" loading="lazy" title="Where attempts are lost"></iframe></section>
+  <section class="graphic"><h2 class="section">The timing equation</h2>
+    <p class="muted">Why the Chocobo's release lands on one exact frame. Try other scripts and starts.</p>
+    <iframe scrolling="no" src="ruler.html" loading="lazy" title="The timing equation"></iframe></section>
+  <section class="graphic"><h2 class="section">The coin flip</h2>
+    <p class="muted">Why the text closes on frame +26 or +27, and what each input method managed.</p>
+    <iframe scrolling="no" src="coinflip.html" loading="lazy" title="The coin flip"></iframe></section>
+  <section class="graphic"><h2 class="section">The race to W3</h2>
+    <p class="muted">The same release frame always gives the same race.</p>
+    <iframe scrolling="no" src="w3.html" loading="lazy" title="The race to W3"></iframe></section>
+  <section class="graphic"><h2 class="section">His turn sets the script</h2>
+    <p class="muted">The Crusader's turn back is as long as his turn towards you.</p>
+    <iframe scrolling="no" src="turn.html" loading="lazy" title="His turn sets the script"></iframe></section>
+  <p class="muted note">Positions and timings were logged from the game's memory during practice. The map in the replay is a road
+    outline traced from the game's walkmesh, not the game's data itself. FINAL FANTASY X &copy; Square Enix.</p>
+</main>
+<script>
+  Hub.nav("tools");
+  Hub.footer();
+  window.addEventListener("message", e => {
+    if (!e.data || !e.data.djoseHeight) return;
+    for (const f of document.querySelectorAll("iframe")) if (f.contentWindow === e.source) f.style.height = e.data.djoseHeight + "px";
+  });
+</script>
+</body>
+</html>

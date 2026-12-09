@@ -33,3 +33,7 @@ Another complication is encounters. Encounters cancel the Crusader prayer animat
 After getting the Crusader on the X-spot, clearing the way the 1-line dialogue, and crossing the trigger, run to the end of the road and speak to the priest from the bottom right. If timed correctly, the chocobo will push you towards Clasko, who will catch you and the two will push you to the cutscene trigger while you have priest dialogue open. Clearing away this dialogue in the cutscene will give you freedom to move in the cutscene (similar to many other skips), allowing you to run north to Moonflow, skipping the entirety of Djose Temple.
 
 Note you can return to Djose Highroad immediately after the skip if you are in need of a Basilisk encounter for most categories. You permanently lose access to Ixion once you run north to the Biran and Yenke cutscene, who will not be there at the end of the game for the Contest of Aeons.
+
+## Going deeper
+
+For how the skip works frame by frame, with a replay of every logged attempt, see [Djose Skip, by the numbers](https://lukeroddis.github.io/FFX-Speedrun/tools/djose-skip/).
