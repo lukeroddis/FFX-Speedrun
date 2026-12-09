@@ -21,8 +21,8 @@ const { ease, prog, esc, VIDEO } = DS;
 const svg = document.getElementById('svg'), tip = document.querySelector('.tip');
 const C26 = '#4be08a', C27 = '#ffb547', C28 = '#ff6b6b';
 
-const METHODS = ['turbo 67ms', 'turbo 33ms', 'two turbos 67ms', 'timed press'];
-const NAMES = { 'turbo 67ms': 'Turbo 67 ms', 'turbo 33ms': 'Turbo 33 ms', 'two turbos 67ms': 'Two turbos 67 ms', 'timed press': 'Timed press' };
+const METHODS = ['turbo 67ms', 'turbo 67 held', 'turbo 33ms', 'two turbos 67ms', 'timed press'];
+const NAMES = { 'turbo 67ms': 'Turbo 67 ms', 'turbo 67 held': 'Turbo 67 ms, held from the load', 'turbo 33ms': 'Turbo 33 ms', 'two turbos 67ms': 'Two turbos 67 ms', 'timed press': 'Timed press' };
 const rows = METHODS.map(m => {
   const a = DJOSE.attempts.filter(x => x.method === m && x.start);
   const c = s => a.filter(x => x.start === s).length;
@@ -71,7 +71,7 @@ function draw(t) {
     <text x="${x0}" y="${yH + 440}" fill="var(--dim)" font-size="21">Holding the button doesn't close the text; two turbos merge into one.</text></g>`);
 
   // ---- right: logged starts by method
-  const X0 = 960, BW = 560, yR = 250, gap = 108;
+  const X0 = 960, BW = 560, yR = 250, gap = 100;
   o.push(`<text x="${X0}" y="${yR - 62}" fill="var(--dim)" font-size="20" opacity="${A(4.4, .5)}">YOUR LOGGED STARTS</text>`);
   rows.forEach((r, i) => {
     const y = yR + i * gap, g = ease.inOut(prog(t, 4.8 + i * .35, .9)), ap = A(4.6 + i * .35, .4);
