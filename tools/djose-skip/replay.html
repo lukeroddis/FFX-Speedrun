@@ -301,13 +301,17 @@ function draw(p) {
   }
   g.strokeStyle = '#ffffffaa'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(D.w3[0]), Y(D.w3[1]), 7 * s, 0, 7); g.stroke();
   lab('w3', D.w3, 'W3', '#fff', 7 * s, 6);
-  // Priest: talk range and the success zone (bearing 112-127, 8.4-11.4 u)
+  // Priest: talk range and the success zone - a strip beside the route (2026-12-11, 422 attempts with the release
+  // right, bot and human: 234 of 239 inside it succeeded).  Route frame: W3->W4 bearing 55.6 deg through the Priest;
+  // side = u right (south-east) of the route line, from 7.8 + 0.06 * along to max(9.3 + 0.15 * along, 9.2 + 0.31 * along), along -5 to +11 u
   const pr = D.priest;
   g.strokeStyle = '#e7e2c855'; g.setLineDash([5, 5]); g.beginPath(); g.arc(X(pr[0]), Y(pr[1]), 15 * s, 0, 7); g.stroke(); g.setLineDash([]);
+  const RA = 55.6 * Math.PI / 180, band = (side, along) => [pr[0] + side * Math.cos(RA) + along * Math.sin(RA), pr[1] - side * Math.sin(RA) + along * Math.cos(RA)];
+  // cut at the talk range, as on the Priest map (2026-12-11); green like the map
+  g.save(); g.beginPath(); g.arc(X(pr[0]), Y(pr[1]), 15 * s, 0, 7); g.clip();
   g.beginPath();
-  for (let b = 112; b <= 127; b++) { const r = b * Math.PI / 180; g.lineTo(X(pr[0] + Math.sin(r) * 11.4), Y(pr[1] + Math.cos(r) * 11.4)); }
-  for (let b = 127; b >= 112; b--) { const r = b * Math.PI / 180; g.lineTo(X(pr[0] + Math.sin(r) * 8.4), Y(pr[1] + Math.cos(r) * 8.4)); }
-  g.closePath(); g.fillStyle = '#3fe0ff40'; g.fill(); g.strokeStyle = '#3fe0ff99'; g.lineWidth = 1; g.stroke();
+  for (const [sd, al] of [[7.8 - 0.3, -5], [7.8 + 0.66, 11], [9.2 + 3.41, 11], [9.3 + 0.15 * 0.625, 0.625], [9.3 - 0.75, -5]]) { const q = band(sd, al); g.lineTo(X(q[0]), Y(q[1])); }
+  g.closePath(); g.fillStyle = '#4be08a40'; g.fill(); g.strokeStyle = '#4be08aaa'; g.lineWidth = 1.5; g.stroke(); g.restore();
   // collision sizes (radius, game units), read from each character's memory (actor +0x4E4, 2026-12-10); a contact is the
   // sum of the two sizes (chocobo-Clasko 11 + 3 = 14, Clasko-Priest 3 + 2.5 = 5.5, Tidus-Clasko 4 + 3 = 7). Pushes can
   // squeeze two bodies closer than that (the clip-through). Purple Crusader (2082) 3.
