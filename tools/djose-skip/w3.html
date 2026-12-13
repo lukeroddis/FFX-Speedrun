@@ -23,6 +23,7 @@ const OUT = {
   success: { col: '#f4f4f6', label: 'success' },
   priest:  { col: '#9ea3ad', label: 'race right, priest spot failed' },
   choco:   { col: '#ffd24a', label: 'chocobo too fast' },   // character colours: chocobo yellow
+  behind:  { col: '#5aa9ff', label: 'chocobo lined up behind Clasko' },
   clasko:  { col: '#4be08a', label: 'Clasko too fast' },    // Clasko green
   battle:  { col: '#9ea3ad', label: 'battle just after release', hollow: true },
 };
@@ -30,6 +31,7 @@ function outcome(a) {
   if (a.stage === 'success') return 'success';
   if (a.stage === 'priest') return 'priest';
   if (a.detail === 'just after his release') return 'battle';
+  if (a.detail === 'chocobo lined up behind Clasko') return 'behind';
   return a.detail === 'Clasko too fast' ? 'clasko' : 'choco';
 }
 const FIRST = 9;      // x position for "chocobo reached W3 first"

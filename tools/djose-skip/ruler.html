@@ -25,7 +25,7 @@ const { ease, prog, VIDEO } = DS;
 const svg = document.getElementById('svg');
 const SPOTS = {
   'X-1': { scripts: [188, 189], run: 26, cells: { 134: 'chocobo too fast', 135: 'chocobo too fast', 136: 'SUCCESS', 137: 'Clasko too fast', 138: 'Clasko too fast' } },
-  'X':   { scripts: [182, 183, 184, 185, 186], run: 25, cells: { 130: 'chocobo too fast', 131: 'chocobo too fast', 132: 'SUCCESS', 133: 'Clasko too fast', 134: 'Clasko too fast', 135: 'Clasko too fast' } },
+  'X':   { scripts: [182, 183, 184, 185, 186], run: 25, cells: { 130: 'chocobo too fast', 131: 'chocobo too fast', 132: 'SUCCESS', 133: 'lined up behind Clasko', 134: 'lined up behind Clasko', 135: 'Clasko too fast' } },
 };
 const st = { spot: 'X-1', script: 188, start: 26 };
 let animStart = true;     // video: the second act moves the start from +26 to +27
@@ -103,7 +103,7 @@ function draw(t) {
     const fill = good ? '#4be08a' : '#3a2a2e';
     o.push(`<rect x="${x + 3}" y="770" width="${cw - 6}" height="84" rx="6" fill="${fill}" opacity="${good ? 0.9 : 1}" stroke="${cur ? 'var(--ink)' : 'none'}" stroke-width="4"/>
       <text x="${x + cw / 2}" y="810" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--ink)'}" font-size="30" font-weight="700">${k}</text>
-      <text x="${x + cw / 2}" y="838" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--lost)'}" font-size="15">${c === 'SUCCESS' ? 'success' : c.replace(' too fast', ' fast')}</text>`);
+      <text x="${x + cw / 2}" y="838" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--lost)'}" font-size="15">${c === 'SUCCESS' ? 'success' : c.startsWith('lined up') ? 'behind' : c.replace(' too fast', ' fast')}</text>`);
   });
   o.push(`</g>`);
   if ((VIDEO || animStart) && t > 8.2) {
