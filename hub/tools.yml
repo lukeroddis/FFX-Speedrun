@@ -22,4 +22,4 @@ map-editor:
 djose-skip:
   name: Djose Skip, by the numbers
   link: tools/djose-skip/
-  about: How the Djose Skip works, measured frame by frame from practice logs. Where attempts are lost, why exactly one release frame works, and a top-down replay of every attempt.
+  about: How the Djose Skip works, measured frame by frame from practice logs. Where attempts are lost, why exactly one release frame works, and a top-down replay of selected attempts.
