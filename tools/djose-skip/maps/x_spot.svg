@@ -356,8 +356,8 @@
 <circle cx="1031.5" cy="103.1" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1017.6" cy="103.6" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <rect x="883.6" y="186.1" width="9" height="9" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
-<circle cx="1030.9" cy="103.2" r="4.5" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
-<rect x="874.9" y="190.3" width="9" height="9" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="1030.9" cy="103.2" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<rect x="874.9" y="190.3" width="9" height="9" fill="#b6f5b0" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1022.0" cy="103.4" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1014.8" cy="103.8" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <rect x="877.5" y="189.0" width="9" height="9" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
@@ -711,7 +711,7 @@
 <rect x="896.1" y="180.7" width="9" height="9" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1068.8" cy="105.3" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <rect x="901.0" y="178.8" width="9" height="9" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
-<rect x="900.6" y="178.9" width="9" height="9" fill="#ff5b5b" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<rect x="900.6" y="178.9" width="9" height="9" fill="#b6f5b0" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <rect x="909.1" y="175.8" width="9" height="9" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1084.1" cy="107.6" r="4.5" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <rect x="898.1" y="179.9" width="9" height="9" fill="#b6f5b0" stroke="#000" stroke-width="0.8" opacity="0.9"/>
@@ -750,6 +750,7 @@
 <rect x="894.4" y="181.4" width="9" height="9" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <rect x="929.2" y="169.7" width="9" height="9" fill="#4be08a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1074.0" cy="105.9" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
+<circle cx="1095.9" cy="110.0" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1093.5" cy="109.4" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="1089.0" cy="108.5" r="4.5" fill="#5aa9ff" stroke="#000" stroke-width="0.8" opacity="0.9"/>
 <circle cx="981.3" cy="106.5" r="4.5" fill="#ffa43a" stroke="#000" stroke-width="0.8" opacity="0.9"/>
@@ -967,7 +968,7 @@
 <circle cx="195.0" cy="830.2" r="3.2" fill="#b6f5b0" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="194.3" cy="830.5" r="3.2" fill="#ffa43a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="199.1" cy="828.3" r="3.2" fill="#ffa43a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
-<circle cx="188.3" cy="833.5" r="3.2" fill="#ff5b5b" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
+<circle cx="188.3" cy="833.5" r="3.2" fill="#b6f5b0" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="191.6" cy="831.9" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="194.1" cy="830.7" r="3.2" fill="#ffa43a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="193.4" cy="831.0" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
@@ -1146,7 +1147,7 @@
 <circle cx="215.6" cy="821.2" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="214.8" cy="821.5" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="220.9" cy="819.1" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
-<circle cx="220.4" cy="819.3" r="3.2" fill="#ff5b5b" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
+<circle cx="220.4" cy="819.3" r="3.2" fill="#b6f5b0" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="231.0" cy="815.4" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="217.3" cy="820.5" r="3.2" fill="#b6f5b0" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="216.4" cy="820.8" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
@@ -1378,7 +1379,7 @@
 <circle cx="999.6" cy="796.3" r="3.2" fill="#4be08a" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <rect x="978.3" y="793.0" width="6" height="6" transform="rotate(45 981.3 796.0)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
 <rect x="960.9" y="793.7" width="6" height="6" transform="rotate(45 963.9 796.7)" fill="#4be08a" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
-<circle cx="980.5" cy="796.0" r="3.2" fill="#ff5b5b" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
+<circle cx="980.5" cy="796.0" r="3.2" fill="#5aa9ff" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="969.4" cy="796.4" r="3.2" fill="#5aa9ff" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="960.4" cy="796.9" r="3.2" fill="#5aa9ff" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
 <circle cx="972.1" cy="796.3" r="3.2" fill="#5aa9ff" fill-opacity=".8" stroke="#000" stroke-width=".6"/>
@@ -1570,6 +1571,7 @@
 <rect x="1055.6" y="800.9" width="6" height="6" transform="rotate(45 1058.6 803.9)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
 <rect x="1049.5" y="799.6" width="6" height="6" transform="rotate(45 1052.5 802.6)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
 <rect x="1031.4" y="796.5" width="6" height="6" transform="rotate(45 1034.4 799.5)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
+<rect x="1058.8" y="801.6" width="6" height="6" transform="rotate(45 1061.8 804.6)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
 <rect x="1055.8" y="800.9" width="6" height="6" transform="rotate(45 1058.8 803.9)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
 <rect x="1050.2" y="799.7" width="6" height="6" transform="rotate(45 1053.2 802.7)" fill="#5aa9ff" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
 <rect x="915.5" y="797.3" width="6" height="6" transform="rotate(45 918.5 800.3)" fill="#ffa43a" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
@@ -1593,7 +1595,7 @@
 <rect x="671" y="1130.0" width="11" height="11" fill="#ffd76a"/><text x="689" y="1140.0" fill="#ffd76a" font-size="12" font-weight="bold">Talk 26<tspan fill="#ddd" font-weight="normal">  just arrived 12-18&#176;, in place 9-12&#176;</tspan></text>
 <rect x="671" y="1154.0" width="11" height="11" fill="#ff9ecb"/><text x="689" y="1164.0" fill="#ff9ecb" font-size="12" font-weight="bold">Talk 27<tspan fill="#ddd" font-weight="normal">  just arrived 18-24&#176;, in place 12-18&#176;</tspan></text>
 </g>
-<rect x="659" y="688.0" width="615" height="520" fill="none" stroke="#ffffff55"/><text x="665" y="681.0" fill="#fff" font-size="13" font-weight="bold">X: his Spin in frames, and where to stand (Japanese text, 347 final talks)</text>
+<rect x="659" y="688.0" width="615" height="520" fill="none" stroke="#ffffff55"/><text x="665" y="681.0" fill="#fff" font-size="13" font-weight="bold">X: his Spin in frames, and where to stand (Japanese text, 348 final talks)</text>
 <circle cx="26" cy="1228.0" r="5" fill="#4be08a" stroke="#000" stroke-width="0.8"/>
 <text x="40" y="1232.0" fill="#ddd">success</text>
 <circle cx="26" cy="1245.0" r="5" fill="#ff5b5b" stroke="#000" stroke-width="0.8"/>
