@@ -20,7 +20,7 @@ Djose Skip is an incredibly precise technique that requires delaying the Chocobo
 
 Delaying the Chocobo requires speaking to the purple Crusader at a precise location (The X-Spot, or one step prior to it). Every time you speak to the Crusader he does a prayer animation that is approximately 6s long, and if done at the X-spot then the Chocobo will be unable to hit the waypoint until the Crusader has completed his animation.
 
-Upon speaking to the Crusader, you have a very small window (approximately 2.0-2.2s) to mash the dialogue away and cross the trigger to spawn the Chocobo Knights. The Crusader alternates between 1 and 2 line dialogues, and the 2 dialogue line is too long, so you can only proceed with the skip after the Crusader has said his 1 line dialogue.
+Upon speaking to the Crusader, you have a very small window (approximately 1.7-1.8s if you are in front of him, up to about 2.1s from behind) to mash the dialogue away and cross the trigger to spawn the Chocobo Knights. The Crusader alternates between 1 and 2 line dialogues, and the 2 dialogue line is too long, so you can only proceed with the skip after the Crusader has said his 1 line dialogue.
 
 Further, every language has differing scroll speeds and dialogue text length, so you have varying times to cross the trigger line depending on the language chosen. The skip has so far been confirmed to work on Chinese, Japanese and English, but some other languages may be too slow to perform the skip.
 

@@ -10,91 +10,75 @@
 <body>
 <div class="wrap">
   <div class="controls"><button class="replay">Replay</button></div>
-  <div class="stage"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Chocobo's distance behind Clasko at waypoint W3, per attempt"></svg><div class="tip"></div></div>
-  <p class="note">W3 is the waypoint where Clasko and the chocobo meet on the way to the priest. Each dot is one attempt; the number above a
-    column is the release frame (frames after the trigger). Attempts where a battle cancelled the prayer are left out. FINAL FANTASY X &copy; Square Enix.</p>
+  <div class="stage"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Bars of attempts for each Hold, with how far the chocobo was behind Clasko at waypoint W3"></svg><div class="tip"></div></div>
+  <p class="note">W3 is the waypoint where Clasko and the chocobo meet on the way to the Priest. Each bar is every logged attempt with that Hold, and the number on
+    top is how many. "Behind" is the usual distance in game units; "first" means the chocobo got there before Clasko. Holds with only a few attempts are left out.
+    FINAL FANTASY X &copy; Square Enix.</p>
 </div>
 <script src="data/attempts.js"></script>
 <script src="common.js"></script>
 <script>
 const { ease, prog, esc, VIDEO } = DS;
 const svg = document.getElementById('svg'), tip = document.querySelector('.tip');
-const OUT = {
+const OUT = {                                                // bottom of each bar first
   success: { col: '#f4f4f6', label: 'success' },
-  priest:  { col: '#9ea3ad', label: 'race right, priest spot failed' },
+  priest:  { col: '#9ea3ad', label: 'race right, lost at the Priest' },
+  other:   { col: '#5b5f86', label: 'battle or reset' },
   choco:   { col: '#ffd24a', label: 'chocobo too fast' },   // character colours: chocobo yellow
   behind:  { col: '#5aa9ff', label: 'chocobo lined up behind Clasko' },
   clasko:  { col: '#4be08a', label: 'Clasko too fast' },    // Clasko green
-  battle:  { col: '#9ea3ad', label: 'battle just after release', hollow: true },
 };
-function outcome(a) {
-  if (a.stage === 'success') return 'success';
-  if (a.stage === 'priest') return 'priest';
-  if (a.detail === 'just after his release') return 'battle';
-  if (a.detail === 'chocobo lined up behind Clasko') return 'behind';
-  return a.detail === 'Clasko too fast' ? 'clasko' : 'choco';
+const DETAIL = { 'chocobo too fast': 'choco', 'chocobo lined up behind Clasko': 'behind', 'Clasko too fast': 'clasko' };
+const outcome = a => a.stage === 'release' ? DETAIL[a.detail] || 'other' : OUT[a.stage] ? a.stage : 'other';
+const gapText = v => v == null ? 'first' : v.toFixed(1);
+
+// one bar per Hold; Holds with a handful of attempts are left out
+const PANELS = [{ spot: 'X-1', target: 136, holds: [134, 135, 136, 137, 138], x: 80 }, { spot: 'X', target: 132, holds: [130, 131, 132, 133, 134, 135], x: 840 }];
+const PW = 680, BASE = 640, TOP = 300;
+const bars = {};
+for (const P of PANELS) for (const hold of P.holds) {
+  const all = DJOSE.attempts.filter(a => a.spot === P.spot && a.release === hold), n = {}, gaps = {};
+  all.forEach(a => { const o = outcome(a), g = gapText(a.w3); n[o] = (n[o] || 0) + 1; gaps[g] = (gaps[g] || 0) + 1; });
+  const [gap, same] = Object.entries(gaps).sort((p, q) => q[1] - p[1])[0] || ['', 0];
+  bars[P.spot + '|' + hold] = { spot: P.spot, hold, total: all.length, n, gap, same };
 }
-const FIRST = 9;      // x position for "chocobo reached W3 first"
-const pts = DJOSE.attempts.filter(a => a.release && a.release > 120 && ['X', 'X-1', 'X-2'].includes(a.spot))
-  .map(a => ({ a, spot: a.spot, v: a.w3 == null ? FIRST : a.w3, o: outcome(a) }));
-const ROWS = [{ spot: 'X-1', y: 480 }, { spot: 'X', y: 700 }, { spot: 'X-2', y: 770 }];
-const sx = v => 320 + (v - 8) / (20.5 - 8) * 1180;
-const R = 6.5, STEP = 14;
-// stack dots: columns by (spot, value)
-const cols = {};
-pts.sort((p, q) => p.v - q.v || p.o.localeCompare(q.o)).forEach(p => {
-  const k = p.spot + '|' + p.v; (cols[k] = cols[k] || []).push(p); p.i = cols[k].length - 1;
-});
-const colKeys = Object.keys(cols).sort((a, b) => parseFloat(a.split('|')[1]) - parseFloat(b.split('|')[1]));
+const MAX = Math.max(...Object.values(bars).map(b => b.total));
 
 function draw(t) {
   const A = (s, d) => ease.out(prog(t, s, d)), o = [];
-  o.push(`<g opacity="${A(0, .6)}"><text x="80" y="96" fill="var(--ink)" font-size="48" font-weight="700">The race to W3</text>
-    <text x="80" y="140" fill="var(--dim)" font-size="24">How far the chocobo is behind Clasko when Clasko reaches W3 (units; touching = 14)</text></g>`);
-  // axis
-  const ga = A(.5, .6), yAx = 812;
-  o.push(`<g opacity="${ga}"><line x1="${sx(10)}" x2="${sx(20.5)}" y1="${yAx}" y2="${yAx}" stroke="var(--faint)"/>`);
-  for (let v = 10; v <= 20; v += 2) o.push(`<line x1="${sx(v)}" x2="${sx(v)}" y1="${yAx}" y2="${yAx + 8}" stroke="var(--faint)"/><text x="${sx(v)}" y="${yAx + 32}" text-anchor="middle" fill="var(--dim)" font-size="20">${v}</text>`);
-  o.push(`<text x="${sx(FIRST)}" y="${yAx + 32}" text-anchor="middle" fill="var(--dim)" font-size="18">first</text>
-    <text x="${sx(20.5)}" y="${yAx + 62}" text-anchor="end" fill="var(--dim)" font-size="19">chocobo's distance behind Clasko at W3 (units) — “first”: the chocobo got there first</text></g>`);
-  ROWS.forEach((r, i) => o.push(`<g opacity="${A(.6 + i * .15, .5)}"><text x="80" y="${r.y - 4}" fill="var(--ink)" font-size="28" font-weight="700">${r.spot}</text>
-    <text x="80" y="${r.y + 24}" fill="var(--dim)" font-size="18">Crusader stop</text>
-    <line x1="${sx(8.4)}" x2="${sx(20.5)}" y1="${r.y + 12}" y2="${r.y + 12}" stroke="var(--line)"/></g>`));
-  // dots, column by column
-  colKeys.forEach((k, ci) => {
-    const c = cols[k], [spot, vs] = k.split('|'), row = ROWS.find(r => r.spot === spot), x = sx(+vs), t0 = 1.2 + ci * 0.32;
-    c.forEach(p => {
-      const g = ease.back(prog(t, t0 + p.i * 0.04, .35)); if (g <= 0) return;
-      const y = row.y - p.i * STEP, O = OUT[p.o];
-      o.push(`<circle cx="${x}" cy="${y}" r="${R * Math.min(1, g)}" fill="${O.hollow ? 'none' : O.col}" stroke="${O.hollow ? O.col : 'var(--bg)'}" stroke-width="${O.hollow ? 2.5 : 2}" data-k="${k}"/>`);
+  const text = (x, y, s, size, fill = 'var(--dim)', more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${more}>${s}</text>`;
+  o.push(`<g opacity="${A(0, .6)}">${text(80, 80, 'The race to W3', 50, 'var(--ink)', 'font-weight="700"')}
+    ${text(80, 126, 'How far the chocobo is behind Clasko when he reaches W3, for each Hold', 28)}</g>`);
+  o.push(`<g opacity="${A(.4, .5)}">${Object.values(OUT).map((O, i) => { const x = 80 + (i % 3) * 490, y = 180 + (i > 2) * 40;
+    return `<rect x="${x}" y="${y - 19}" width="22" height="22" rx="4" fill="${O.col}"/>${text(x + 34, y, O.label, 25)}`; }).join('')}</g>`);
+  PANELS.forEach((P, pi) => {
+    const slot = PW / P.holds.length, w = 78;
+    o.push(`<g opacity="${A(.6 + pi * .2, .5)}"><line x1="${P.x}" x2="${P.x + PW}" y1="${BASE}" y2="${BASE}" stroke="var(--faint)" stroke-width="2"/>
+      ${text(P.x, BASE + 170, `Crusader on ${P.spot}`, 32, 'var(--ink)', 'font-weight="700"')}</g>`);
+    P.holds.forEach((hold, i) => {
+      const k = P.spot + '|' + hold, b = bars[k], cx = P.x + slot * (i + .5), t0 = 1.2 + (pi * 5 + i) * .35, g = ease.out(prog(t, t0, .7)), hit = hold === P.target;
+      let y = BASE;
+      for (const key in OUT) if (b.n[key]) { const h = b.n[key] / MAX * (BASE - TOP) * g; y -= h; o.push(`<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${h}" fill="${OUT[key].col}"/>`); }
+      const mid = 'text-anchor="middle"', ink = hit ? 'var(--ink)' : 'var(--dim)', bold = hit ? 'font-weight="800"' : '';
+      o.push(`<g opacity="${A(t0, .5)}">${text(cx, y - 12, b.total, 25, ink, mid + bold)}
+        ${text(cx, BASE + 42, hold, 32, ink, mid + bold)}${text(cx, BASE + 92, b.gap, 30, ink, mid + bold)}</g>
+        <rect x="${cx - slot / 2}" y="${TOP - 40}" width="${slot}" height="${BASE - TOP + 150}" fill="transparent" data-k="${k}"/>`);
     });
-    const rels = [...new Set(c.map(p => p.a.release))].sort().join('/');
-    const v = +vs, crowded = colKeys.some(k2 => k2 !== k && k2.split('|')[0] === spot && Math.abs(+k2.split('|')[1] - v) < 0.7);
-    if (c.length >= 3 || !crowded)
-      o.push(`<text x="${x}" y="${row.y - c.length * STEP - 6}" text-anchor="middle" fill="var(--dim)" font-size="17" opacity="${A(t0 + .3, .4)}">${rels}</text>`);
-    o.push(`<rect x="${x - 14}" y="${row.y - c.length * STEP - 24}" width="28" height="${c.length * STEP + 40}" fill="transparent" data-k="${k}"/>`);
   });
-  // legend
-  const gl = A(6.6, .5);
-  o.push(`<g opacity="${gl}">${Object.values(OUT).map((O, i) => {
-    const x = 90 + i * 270; return `<circle cx="${x}" cy="200" r="${R}" fill="${O.hollow ? 'none' : O.col}" stroke="${O.hollow ? O.col : 'none'}" stroke-width="2.5"/>
-      <text x="${x + 16}" y="206" fill="var(--dim)" font-size="18">${O.label}</text>`; }).join('')}</g>`);
-  const fin = ease.back(prog(t, 7.6, .6));
-  if (fin > 0) o.push(`<g opacity="${Math.min(1, fin)}"><text x="1520" y="96" text-anchor="end" fill="var(--ink)" font-size="36" font-weight="800">Same release, same race</text>
-    <text x="1520" y="136" text-anchor="end" fill="var(--dim)" font-size="22">each stop has exactly one gap that works</text></g>`);
+  o.push(`<g opacity="${A(.9, .5)}">${text(800, BASE + 42, 'Hold', 24, 'var(--dim)', 'text-anchor="middle"')}${text(800, BASE + 92, 'Behind', 24, 'var(--dim)', 'text-anchor="middle"')}</g>`);
+  o.push(`<g opacity="${A(5.8, .6)}">${text(80, 870, 'Same Hold, same race: each stop has exactly one that works.', 32, 'var(--ink)', 'font-weight="700"')}</g>`);
   svg.innerHTML = o.join('');
 }
 
-const G = DS.graphic({ duration: 11, draw });
+const G = DS.graphic({ duration: 8, draw });
 if (!VIDEO) {
   document.querySelector('.replay').onclick = () => G.replay(1);
   svg.addEventListener('mousemove', e => {
     const h = e.target.closest('[data-k]'); if (!h) { tip.style.display = 'none'; return; }
-    const c = cols[h.dataset.k], [spot, v] = h.dataset.k.split('|'), box = svg.getBoundingClientRect(), n = {};
-    c.forEach(p => n[OUT[p.o].label] = (n[OUT[p.o].label] || 0) + 1);
-    tip.innerHTML = `<b>${spot}, ${+v === FIRST ? 'chocobo reached W3 first' : v + ' u behind'}</b><br>release ${[...new Set(c.map(p => p.a.release))].join(' / ')}` +
-      Object.entries(n).map(([k, x]) => `<br>${x} × ${esc(k)}`).join('');
-    tip.style.display = 'block'; tip.style.left = Math.min(e.clientX - box.left + 16, box.width - 240) + 'px'; tip.style.top = (e.clientY - box.top + 16) + 'px';
+    const b = bars[h.dataset.k], box = svg.getBoundingClientRect();
+    tip.innerHTML = `<b>${b.spot}, Hold ${b.hold}</b><br>${b.gap === 'first' ? 'the chocobo reached W3 first' : `chocobo ${b.gap} units behind at W3`} in ${b.same} of ${b.total}` +
+      Object.keys(OUT).filter(k => b.n[k]).map(k => `<br>${b.n[k]} × ${esc(OUT[k].label)}`).join('');
+    tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(e.clientX - box.left + 16, box.width - 260)) + 'px'; tip.style.top = (e.clientY - box.top + 16) + 'px';
   });
   svg.addEventListener('mouseleave', () => tip.style.display = 'none');
 }
