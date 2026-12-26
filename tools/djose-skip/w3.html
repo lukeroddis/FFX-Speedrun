@@ -25,10 +25,9 @@ const OUT = {                                                // bottom of each b
   priest:  { col: '#9ea3ad', label: 'race right, lost at the Priest' },
   other:   { col: '#5b5f86', label: 'battle or reset' },
   choco:   { col: '#ffd24a', label: 'chocobo too fast' },   // character colours: chocobo yellow
-  behind:  { col: '#5aa9ff', label: 'chocobo lined up behind Clasko' },
   clasko:  { col: '#4be08a', label: 'Clasko too fast' },    // Clasko green
 };
-const DETAIL = { 'chocobo too fast': 'choco', 'chocobo lined up behind Clasko': 'behind', 'Clasko too fast': 'clasko' };
+const DETAIL = { 'chocobo too fast': 'choco', 'Clasko too fast': 'clasko' };
 const outcome = a => a.stage === 'release' ? DETAIL[a.detail] || 'other' : OUT[a.stage] ? a.stage : 'other';
 const gapText = v => v == null ? 'first' : v.toFixed(1);
 
