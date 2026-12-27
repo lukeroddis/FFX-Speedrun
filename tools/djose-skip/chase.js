@@ -2,12 +2,13 @@
 // Everyone is a circle. Each frame they all try to step forward at their own speed; where two overlap, they're moved apart, each
 // giving way in proportion to his own speed (someone standing still doesn't move). Tested by sim/chase_check.py.
 const CHASE = (() => {
-  const START = { ch: [-148.8389, -160.09], cl: [-158.2801, -181.7282], el: [-156.1264, -176.7918] }, FIRST = 3;      // where they are 3 frames after the trigger
-  const STAND = { 'X-2': [-97.333, -33.6612], 'X-1': [-96.6113, -32.1198], X: [-95.8895, -30.5783] };             // the Crusader's stops
-  const SPEED = { ch: 2.55306, cl: 2.04245, el: 2.21265, cr: 1.70204 }, SIZE = { ch: 11, cl: 3, el: 2.5, cr: 3, pr: 2.5 };
+  const START = { ch: [-148.838936, -160.09], cl: [-158.280112, -181.728182], el: [-156.126364, -176.791786] }, FIRST = 3;      // where they are 3 frames after the trigger
+  const STAND = { 'X-2': [-97.333, -33.6612], 'X-1': [-96.611252, -32.119774], X: [-95.889496, -30.578346] };             // the Crusader's stops
+  const U = 1.0012, SPEED = { ch: 2.55 * U, cl: 2.04 * U, el: 2.21 * U, cr: 1.7 * U }, SIZE = { ch: 11, cl: 3, el: 2.5, cr: 3, pr: 2.5 };
   const W1 = [-93.4667, -33.1836], W2 = [-65.4359, 67.8773], REST = [[212.109, 506.889], [498.562, 703.201], [638.789, 829.756]];
   const ROUTE = { ch: [W1, W2, ...REST], cl: [W1, ...REST], el: [W1, ...REST], cr: [[-26.6918, 117.203], [304.455, 595.455]] };
   const REACHED = 10, rad = d => d * Math.PI / 180, TURN = rad(7.2), SHARP = rad(56.8), QUICK = [15.512, 18.076, 14.412].map(rad);   // a sharp corner starts with three quicker turns
+  // keep every digit: the corner past the Priest makes a difference of 0.0001 here about a thousand times bigger
   const who = Object.keys(ROUTE), all = [...who, 'pr'], pairs = all.flatMap((a, i) => all.slice(i + 1).map(b => [a, b]));
 
   // -> { cr, ch, cl, el }: a list of positions each, from the trigger to the end
