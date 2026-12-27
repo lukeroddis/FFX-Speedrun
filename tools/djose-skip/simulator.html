@@ -74,16 +74,18 @@
     </div>
     <div class="side standbox">
       <h2>Where you stand at the Priest</h2>
-      <p>Drag Tidus, or tap a spot. Green: they carry you to the cutscene line. The small dots should work too: the group on the left has worked once in the game, and the rest are untested.</p>
+      <p>Drag Tidus, or tap a spot. If you're already talking to the Priest when Elma arrives, she pushes you first.</p>
+      <div class="controls"><span>You start talking <span class="chips" id="when" role="group" aria-label="When you start talking to the Priest"><button data-v="after">After Elma has passed</button><button data-v="before">Before Elma arrives</button></span></span></div>
       <canvas id="pad" tabindex="0" role="img" aria-label="The Priest from above. Drag Tidus to choose where he stands, or use the arrow keys."></canvas>
+      <div class="legend"><span style="--c:var(--ok)"><i></i>Works any time</span><span style="--c:#5b9aff"><i></i>Only with Elma's push</span><span style="--c:#fff"><i></i>Only after Elma</span></div>
       <p id="standsays" aria-live="polite"><b></b><span></span></p>
-      <button class="plain" id="usual">Back to the usual stand</button>
+      <button class="plain" id="usual">Back to the best area</button>
     </div>
   </div>
   <p class="note">The talk and your run to the trigger are drawn from the numbers above. From the trigger on, everyone else follows a real logged attempt with the same stop and Hold,
     because the chase comes out the same nearly every time. If nobody has logged that Hold, the chase is worked out from the rules instead. For 64 of the 66 logged pairs of stop and Hold,
-    the same rules keep everyone within 0.3 units of where they really were until just before the Priest; the other two are a frame out. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,823 logged attempts,
-    by runners and automated, it gave the right result in 1,816. It assumes you're in place, with the Priest's text open, before they reach you.
+    the same rules keep everyone within 0.3 units of where they really were until just before the Priest; the other two are a frame out. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,989 logged attempts,
+    by runners and automated, it gave the right result in 1,981. With Elma pushing first, it was right in 357 of 365, nearly all of them automated tests from X-1. The misses were at the edges of the areas. It assumes you're in place, with the Priest's text open, before they reach you.
     Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
 <script src="data/chases.js"></script>
@@ -95,8 +97,8 @@
 const { PRAY, SPOT, holdOf } = HOLD, FPS = 30000 / 1001, SPEED = 1.88, UP = 15.5 * Math.PI / 180, WALK = 25.1;   // Tidus's units a frame; bearings of D-pad Up and of the Crusader's walk
 const COL = { ti: '#3fe0ff', cr: '#c58bff', ch: '#ffd24a', cl: '#4be08a', el: '#ff5b5b', pr: '#e7e2c8' };
 const SIZE = { ti: 4, cr: 3, ch: 11, cl: 3, el: 2.5, pr: 2.5 };                 // collision sizes, in game units
-const USUAL = [4, 9.2];                                                        // a stand in the middle of the working strip: units past the Priest, and to the right
-const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, stand: USUAL };
+const USUAL = [9, 9.5];                                                        // the middle of the area that works any time: units past the Priest, and to the right
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, stand: USUAL, early: false };
 const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], clamp01 = DS.clamp01;
 let sim, t = 0, playing = false, speed = 1;
@@ -107,7 +109,7 @@ function chase(spot, hold) {
   const key = spot + hold; if (cache[key]) return cache[key];
   const c = CHASES.chases[spot][hold]; if (!c) {                                 // Tidus's run up the road is the one from the right Hold
     const w = CHASE.run(spot, hold, CHASES.priest);
-    return cache[key] = { ...w, ti: chase(spot, SPOT[spot].target).ti, pincer: PINCER.chase(w.ch, w.cl, CHASES.priest, CHASES.cut), worked: true };
+    return cache[key] = { ...w, ti: chase(spot, SPOT[spot].target).ti, pincer: PINCER.chase(w.ch, w.cl, w.el, CHASES.priest, CHASES.cut), worked: true };
   }
   const out = { ...c };
   for (const w of ['ti', 'cr', 'ch', 'cl', 'el']) {
@@ -115,7 +117,7 @@ function chase(spot, hold) {
     for (let i = 0; i < s.length; i += 2) { x += s[i]; z += s[i + 1]; p[first + i / 2] = [x / 10, z / 10]; }
     out[w] = p;
   }
-  out.pincer = PINCER.chase(out.ch, out.cl, CHASES.priest, CHASES.cut);
+  out.pincer = PINCER.chase(out.ch, out.cl, out.el, CHASES.priest, CHASES.cut);
   return cache[key] = out;
 }
 
@@ -139,16 +141,18 @@ function build() {
 
 // ---------- Tidus at the Priest: run to the stand, then wherever they push him
 function place() {
-  const s = sim, c = s.c, q = PINCER.at(CHASES.priest, st.stand), r = c.pincer.run(q);
+  const s = sim, c = s.c, q = PINCER.at(CHASES.priest, st.stand), from = st.early ? PINCER.EARLY : 0, r = c.pincer.run(q, true, from);
   // he follows the logged run until he's near, then goes straight to the stand and waits there
-  const meet = r.meet || s.last, d = k => dist(c.ti[k], q), inTime = k => d(k) / SPEED <= meet - 2 - k, ti = [];
-  let k0 = c.ti.findIndex((p, k) => k > 300 && k < meet && d(k) < 45);
-  if (k0 < 0 || !inTime(k0)) { k0 = Math.min(meet - 3, c.ti.length - 1); while (k0 > 100 && !inTime(k0)) k0--; }
+  const meet = r.meet || s.last, d = k => dist(c.ti[k], q), ti = [];
+  // there before Elma: talking about 10 frames before she could touch him
+  const by = st.early ? Math.min(meet, c.el.findIndex(p => p && dist(p, CHASES.priest) < 22)) - 10 : meet - 2, inTime = k => d(k) / SPEED <= by - k;
+  let k0 = c.ti.findIndex((p, k) => k > 300 && k < by && d(k) < 45);
+  if (k0 < 0 || !inTime(k0)) { k0 = Math.min(by - 1, c.ti.length - 1); while (k0 > 100 && !inTime(k0)) k0--; }
   // if the Priest is in the way, go round him on the side that's nearer
   const p0 = c.ti[k0], pr = CHASES.priest, len = d(k0) || 1, ux = (q[0] - p0[0]) / len, uz = (q[1] - p0[1]) / len, along = (pr[0] - p0[0]) * ux + (pr[1] - p0[1]) * uz;
   const off = (pr[0] - p0[0]) * uz - (pr[1] - p0[1]) * ux, via = along > 0 && along < len && Math.abs(off) < PINCER.NEAR ? [pr[0] - uz * 9 * (off < 0 ? -1 : 1), pr[1] + ux * 9 * (off < 0 ? -1 : 1)] : null;
   const l1 = via ? dist(p0, via) : 0, total = via ? l1 + dist(via, q) : len, way = f => via ? f * total < l1 ? mix(p0, via, f * total / l1) : mix(via, q, (f * total - l1) / (total - l1)) : mix(p0, q, f);
-  const n = Math.max(1, Math.min(meet - 2 - k0, Math.ceil(total / SPEED)));
+  const n = Math.max(1, Math.min(by - k0, Math.ceil(total / SPEED)));
   for (let k = 0; k <= s.last; k++) {
     if (k >= k0 + n) { ti[k] = k >= meet && r.path[k] || q; continue; }
     const p = k <= k0 ? c.ti[k] : way((k - k0) / n), e = dist(p, CHASES.priest), m = PINCER.NEAR;
@@ -156,24 +160,39 @@ function place() {
   }
   Object.assign(s, { ti, meet, win: r.win, at: q });
 }
-const inStrip = ([a, s]) => a >= -5.5 && a <= 11.5 && s > 7.3 && s < 13;              // where stands have been tried in the game
-const onLeft = ([a, s]) => a >= 4 && s < 0 && s > -9;                               // the second spot, on the Priest's left: first carried on 27 December 2026
-function works(c) {                                                             // every stand on a half-unit grid that gets carried over the line
-  if (!c.works) { c.works = []; for (let a = -15; a <= 15; a += .5) for (let s = -15; s <= 15; s += .5) { const r = Math.hypot(a, s); if (r >= PINCER.NEAR && r <= PINCER.FAR && c.pincer.run(PINCER.at(CHASES.priest, [a, s]), false).win) c.works.push([a, s]); } }
-  return c.works;
+// every quarter-unit stand by when it works: 'any' time, only 'before' (with Elma's push) or only 'after' her
+const STEP = .25;
+function areas(c) {
+  if (c.areas) return c.areas;
+  const out = { any: [], before: [], after: [] };
+  for (let a = -15; a <= 15; a += STEP) for (let s = -15; s <= 15; s += STEP) {
+    const r = Math.hypot(a, s); if (r < PINCER.NEAR || r > PINCER.FAR) continue;
+    const q = PINCER.at(CHASES.priest, [a, s]), after = c.pincer.run(q, false).win, before = c.pincer.run(q, false, PINCER.EARLY).win;
+    if (after || before) out[after && before ? 'any' : before ? 'before' : 'after'].push([a, s]);
+  }
+  for (const k in out) {                                                        // a line thinner than Tidus can aim for isn't an area
+    const set = new Set(out[k].map(q => q.join())), full = ([a, s]) => [0, 1, 2, 3].some(i => [0, 1, 2, 3].every(j => set.has([a - (i & 1) * STEP + (j & 1) * STEP, s - (i >> 1) * STEP + (j >> 1) * STEP].join())));
+    out[k] = out[k].filter(full);
+  }
+  return c.areas = out;
 }
+const here = (list, p) => list.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < STEP);
 function standSays() {                                                          // [class, headline, detail]
-  const s = sim;
-  const [a, side] = st.stand, d = Math.abs(s.hold - SPOT[st.spot].target);
-  if (s.win && s.ok && onLeft(st.stand)) return ['ok', 'This stand should work', "The spot on the Priest's left. It has worked in the game once so far, and it's about half as forgiving as the usual side."];
-  if (s.win) return inStrip(st.stand) && s.ok ? ['ok', 'This stand works', 'Clasko and the chocobo push you from both sides and carry you over the line.'] : ['ok', 'It should work, but nobody has tested it', 'The sums say they carry you over the line from here. No logged attempt has stood in this spot with this Hold.'];
-  if (!s.ok) return [HOLD.tone(st.spot, s.hold), works(s.c).length ? 'This stand fails' : 'No stand works with this Hold', `The Hold is ${d} frame${d === 1 ? '' : 's'} too ${HOLD.tone(st.spot, s.hold)}. Fix that first: moving at the Priest can't make up for it.`];
-  const row = works(s.c).filter(q => q[1] > 0 && Math.abs(q[0] - a) <= .5).map(q => q[1]);
-  const left = onLeft(st.stand) ? works(s.c).filter(q => q[1] < 0 && Math.abs(q[0] - a) <= .5).map(q => q[1]) : [];
-  if (left.length) return ['lost', 'The Hold is right, but not the stand', side >= Math.max(...left) ? 'Just off the small spot on the left. Stand a little further left.' : side <= Math.min(...left) ? 'Just off the small spot on the left. Stand a little closer to the Priest\'s line.' : 'Right on the edge: a small step would change it.'];
-  const why = side < 0 || !row.length ? 'You need to be on the right-hand side of the road, beside the Priest or a little past him.'
-    : side <= Math.min(...row) ? 'Too close to their path: you slip out between them. Stand further to the right.' : side >= Math.max(...row) ? 'Too far out: the chocobo pushes you away from Clasko. Stand closer to the road.' : 'Right on the edge: a small step would change it.';
-  return ['lost', 'The Hold is right, but not the stand', why];
+  const s = sim, z = areas(s.c), p = st.stand, [a, side] = p, d = Math.abs(s.hold - SPOT[st.spot].target), all = [...z.any, ...z.before, ...z.after];
+  if (!s.ok && !s.win) return [HOLD.tone(st.spot, s.hold), all.length ? 'This stand fails' : 'No stand works with this Hold', `The Hold is ${d} frame${d === 1 ? '' : 's'} too ${HOLD.tone(st.spot, s.hold)}. Fix that first: moving at the Priest can't make up for it.`];
+  if (s.win && !s.ok) return ['ok', 'It should work, but nobody has tested it', 'The sums say they carry you over the line from here. No logged attempt has stood in this spot with this Hold.'];
+  if (s.win) {
+    const how = here(z.any, p) ? 'It works whenever you get there, before or after Elma.' : st.early ? "Elma pushes you into place, then Clasko and the chocobo carry you over the line. Get there after her and it won't work from here." : 'Clasko and the chocobo carry you over the line. Get there before Elma, though, and she pushes you out of place.';
+    const few = side < 0 ? ' Only a few attempts have tried this side.' : a < -4.5 && st.early ? " Few or no attempts have tried this exact spot with her push yet." : '';
+    return ['ok', 'This stand works', how + few];
+  }
+  if (here(st.early ? z.after : z.before, p)) return ['lost', st.early ? 'The Hold is right, but you got there too early' : 'The Hold is right, but you got there too late', st.early ? 'Elma pushes you out of place. From here, wait until she has run past before you talk.' : "This stand needs Elma's push: be talking to the Priest before she arrives."];
+  // the way to the nearest stand that works at this time, as compass-free words
+  const near = [...z.any, ...(st.early ? z.before : z.after)].reduce((m, q) => { const e = Math.hypot(q[0] - a, q[1] - side); return e < m[0] ? [e, q] : m; }, [99, null]), [e, q] = near;
+  if (!q) return ['lost', 'The Hold is right, but not the stand', ''];
+  if (e < .5) return ['lost', 'The Hold is right, but not the stand', 'Right on the edge: a small step would change it.'];
+  const da = q[0] - a, ds = q[1] - side, way = [Math.abs(ds) > .4 * e ? `${Math.abs(ds).toFixed(1)} units to the ${ds > 0 ? 'right' : 'left'}` : '', Math.abs(da) > .4 * e ? `${Math.abs(da).toFixed(1)} units ${da > 0 ? 'further along the road' : 'back down the road'}` : ''].filter(Boolean).join(' and ');
+  return ['lost', 'The Hold is right, but not the stand', `The nearest place that works is ${way}, facing the way they run.`];
 }
 
 function where(w, k) {                                                         // position at a whole frame
@@ -250,7 +269,7 @@ function status() {
   else if (k < s.hold && k < s.last) { what = n >= PRAY ? 'He turns back to the road' : k < 75 ? 'Trigger crossed: the Chocobo Knights set off' : "The chocobo is held up behind him"; count = `Hold ${k} of ${s.hold}`; }
   else if (k < s.w3) { what = 'The chocobo is let go and chases Clasko'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (k < s.priest + 12) { what = 'Past W3, on the way to the Priest'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
-  else if (s.ok && !s.win) { const [c, , b] = standSays(); cls = c; what = 'Fail: the Hold is right, but not the stand'; count = b; }
+  else if (s.ok && !s.win) { const [c, a, b] = standSays(); cls = c; what = 'Fail: ' + a[0].toLowerCase() + a.slice(1); count = b; }
   else { cls = s.win ? 'ok' : HOLD.tone(st.spot, s.hold); what = s.win ? 'Success: they carry Tidus to the cutscene line' : `Fail: Hold too ${cls}`;
     const d = Math.abs(s.hold - SPOT[st.spot].target); count = s.ok ? HOLD.verdict(st.spot, s.hold) : `By ${d} frame${d === 1 ? '' : 's'}. ${cls === 'long' ? 'Less Spin makes it shorter: stand closer to straight in front of him' : 'More Spin makes it longer: stand further round to his side'}`; }
   $('what').textContent = what; $('count').textContent = count; $('now').className = 'now ' + cls;
@@ -288,13 +307,22 @@ function pad() {
   const say = (s, x, y, col, al = 'center') => { h.font = '600 13px Ubuntu, system-ui, sans-serif'; h.textAlign = al; h.lineWidth = 3; h.strokeStyle = '#000000b0'; h.strokeText(s, x, y); h.fillStyle = col; h.fillText(s, x, y); };
   h.fillStyle = '#161936'; h.fillRect(0, 0, W, H);
   h.beginPath(); CHASES.outline.road.forEach(l => { l.forEach((q, i) => i ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1]))); h.closePath(); }); h.fillStyle = '#4d5a47'; h.fill('evenodd'); h.strokeStyle = '#9fb08f'; h.lineWidth = 1.5; h.stroke();
-  for (const w of ['cl', 'ch']) { h.beginPath(); let on = false; for (let k = 440; k <= sim.last; k++) { const q = sim.c[w][k]; if (q) { on ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1])); on = true; } } h.strokeStyle = COL[w] + 'aa'; h.lineWidth = 2; h.setLineDash([6, 5]); h.stroke(); h.setLineDash([]); }
-  for (const q of works(sim.c)) { const known = sim.ok && inStrip(q), p = PINCER.at(CHASES.priest, q); h.beginPath(); h.arc(PX(p[0]), PY(p[1]), PS * (known ? .4 : .2), 0, 7); h.fillStyle = known ? '#4be08add' : '#4be08a99'; h.fill(); }
+  for (const w of st.early ? ['el', 'cl', 'ch'] : ['cl', 'ch']) { h.beginPath(); let on = false; for (let k = 440; k <= sim.last; k++) { const q = sim.c[w][k]; if (q) { on ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1])); on = true; } } h.strokeStyle = COL[w] + 'aa'; h.lineWidth = 2; h.setLineDash([6, 5]); h.stroke(); h.setLineDash([]); }
+  // the areas, shaded with a thin edge: one path per colour, so the squares don't show
+  const z = areas(sim.c), sq = STEP * PS, B = 55.6 * Math.PI / 180;
+  for (const [list, col] of [[z.after, '#ffffff'], [z.before, '#5b9aff'], [z.any, '#4be08a']]) {
+    const set = new Set(list.map(q => q.join())), has = (a, s) => set.has([a, s].join()); h.save(); h.translate(W / 2, H / 2); h.rotate(B - Math.PI / 2);
+    h.beginPath(); for (const [a, s] of list) h.rect(a * PS - sq / 2, s * PS - sq / 2, sq + .3, sq + .3); h.fillStyle = col + '55'; h.fill();
+    h.beginPath(); for (const [a, s] of list) { const x = a * PS - sq / 2, y = s * PS - sq / 2;
+      if (!has(a - STEP, s)) { h.moveTo(x, y); h.lineTo(x, y + sq); } if (!has(a + STEP, s)) { h.moveTo(x + sq, y); h.lineTo(x + sq, y + sq); }
+      if (!has(a, s - STEP)) { h.moveTo(x, y); h.lineTo(x + sq, y); } if (!has(a, s + STEP)) { h.moveTo(x, y + sq); h.lineTo(x + sq, y + sq); } }
+    h.strokeStyle = col; h.lineWidth = 1.5; h.lineCap = 'round'; h.stroke(); h.restore();
+  }
   ring(CHASES.priest, PINCER.FAR, null, '#e7e2c8aa', [4, 5]); ring(CHASES.priest, SIZE.pr, COL.pr, '#000'); say('Priest', W / 2, H / 2 - 3.6 * PS, COL.pr);
   say('Talk range', W / 2, H / 2 - 15.7 * PS, '#e7e2c8');
-  ring(PINCER.at(CHASES.priest, st.stand), SIZE.ti, COL.ti + '99', '#000');
+  ring(PINCER.at(CHASES.priest, st.stand), SIZE.ti, COL.ti + '55', COL.ti);
   const c = PINCER.at(CHASES.priest, st.stand); ring(c, .5, '#000');
-  say('Clasko', 8, H - 10, COL.cl, 'left'); say('Chocobo', 58, H - 10, COL.ch, 'left');
+  say('Clasko', 8, H - 10, COL.cl, 'left'); say('Chocobo', 58, H - 10, COL.ch, 'left'); if (st.early) say('Elma', 122, H - 10, COL.el, 'left');
   const [cls, a, b] = standSays(), box = $('standsays'); box.className = cls; box.children[0].textContent = a; box.children[1].textContent = b;
   $('usual').disabled = st.stand === USUAL;
 }
@@ -316,6 +344,8 @@ pc.addEventListener('keydown', e => {
   const p = PINCER.at(CHASES.priest, st.stand); moveTo(PINCER.stand(CHASES.priest, [p[0] + d[0], p[1] + d[1]]));
 });
 $('usual').onclick = () => moveTo(USUAL);
+const when = v => { st.early = v === 'before'; $('when').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
+$('when').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { when(b.dataset.v); moveTo(st.stand); } });
 new ResizeObserver(() => pad()).observe(pc);
 
 function set(k, v) { st[k] = v; if (k === 'spot' || k === 'lang') HOLD.start(st); refresh(); }
@@ -337,7 +367,7 @@ HOLD.sliders($('sliders'), st, set);
 document.querySelectorAll('.chips[data-key]').forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(c.dataset.key, b.dataset.v); }));
 $('fixes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.k, +b.dataset.v); });
 new ResizeObserver(draw).observe(cv);
-pace(1); refresh();
+when('after'); pace(1); refresh();
 </script>
 </body>
 </html>
