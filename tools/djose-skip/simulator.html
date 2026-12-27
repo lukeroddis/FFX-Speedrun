@@ -81,7 +81,8 @@
     </div>
   </div>
   <p class="note">The talk and your run to the trigger are drawn from the numbers above. From the trigger on, everyone else follows a real logged attempt with the same stop and Hold,
-    because the chase comes out the same nearly every time. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,823 logged attempts,
+    because the chase comes out the same nearly every time. If nobody has logged that Hold, the chase is worked out from the rules instead. For 64 of the 66 logged pairs of stop and Hold,
+    the same rules keep everyone within 0.3 units of where they really were until just before the Priest; the other two are a frame out. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,823 logged attempts,
     by runners and automated, it gave the right result in 1,816. It assumes you're in place, with the Priest's text open, before they reach you.
     Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
@@ -89,6 +90,7 @@
 <script src="common.js"></script>
 <script src="hold.js"></script>
 <script src="pincer.js"></script>
+<script src="chase.js"></script>
 <script>
 const { PRAY, SPOT, holdOf } = HOLD, FPS = 30000 / 1001, SPEED = 1.88, UP = 15.5 * Math.PI / 180, WALK = 25.1;   // Tidus's units a frame; bearings of D-pad Up and of the Crusader's walk
 const COL = { ti: '#3fe0ff', cr: '#c58bff', ch: '#ffd24a', cl: '#4be08a', el: '#ff5b5b', pr: '#e7e2c8' };
@@ -99,11 +101,15 @@ const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, dist 
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], clamp01 = DS.clamp01;
 let sim, t = 0, playing = false, speed = 1;
 
-// ---------- the logged chases: unpack one the first time it's needed
+// ---------- the chases: unpack a logged one, or work it out if nobody has logged that Hold; each one only once
 const cache = {};
 function chase(spot, hold) {
   const key = spot + hold; if (cache[key]) return cache[key];
-  const c = CHASES.chases[spot][hold], out = { ...c };
+  const c = CHASES.chases[spot][hold]; if (!c) {                                 // Tidus's run up the road is the one from the right Hold
+    const w = CHASE.run(spot, hold, CHASES.priest);
+    return cache[key] = { ...w, ti: chase(spot, SPOT[spot].target).ti, pincer: PINCER.chase(w.ch, w.cl, CHASES.priest, CHASES.cut), worked: true };
+  }
+  const out = { ...c };
   for (const w of ['ti', 'cr', 'ch', 'cl', 'el']) {
     const [first, s] = c[w], p = []; let x = 0, z = 0;
     for (let i = 0; i < s.length; i += 2) { x += s[i]; z += s[i + 1]; p[first + i / 2] = [x / 10, z / 10]; }
@@ -115,9 +121,7 @@ function chase(spot, hold) {
 
 // ---------- build the whole attempt from the numbers
 function build() {
-  const hold = holdOf(st), logged = Object.keys(CHASES.chases[st.spot]).map(Number).sort((a, b) => a - b);
-  // Holds that were never logged: everything up to the release is the same for every Hold, so show that much
-  const from = logged.includes(hold) ? hold : logged.find(h => h > hold) ?? logged.at(-1), full = from === hold, c = chase(st.spot, from);
+  const hold = holdOf(st), c = chase(st.spot, hold);
   const cr = CHASES.stops[st.spot], talk = -(st.talk + st.run), ang = st.spin === 1 ? 6 : st.spin === 15 ? 100 : st.spin === 30 ? 180 : st.spin * 6 + 3;
   // where Tidus stands: touching the Crusader at the angle that gives this Spin, or further out if the Run needs it (talk range is 15)
   const b = rad(WALK - ang), [[ax, az], [bx, bz]] = CHASES.trig, slope = (bz - az) / (bx - ax);
@@ -127,12 +131,10 @@ function build() {
   let d = 7; while (need(d) > st.run && d < 15 && need(d + .25) <= need(d)) d += .25;
   if (need(d) > st.run) d = 7;
   const stand = at(d), len = reach(stand), cross = [stand[0] + Math.sin(UP) * len, stand[1] + Math.cos(UP) * len], least = need(d), move = Math.min(least, st.run);
-  const last = full ? c.ch.length - 1 : Math.min(hold, from);
-  let w3 = 0, priest = 0;
+  const last = c.ch.length - 1;
   const [W3x, W3z] = CHASES.waypoints.W3, best = q => { let m = 1e9, k0 = 0; c.cl.forEach((p, k) => { const e = dist(p, q); if (e < m) { m = e; k0 = k; } }); return k0; };
-  if (full) { w3 = best([W3x, W3z]); priest = best(CHASES.priest); }
-  sim = { hold, full, from, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w3, priest, ok: hold === SPOT[st.spot].target };
-  if (full) place();
+  sim = { hold, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w3: best([W3x, W3z]), priest: best(CHASES.priest), ok: hold === SPOT[st.spot].target };
+  place();
 }
 
 // ---------- Tidus at the Priest: run to the stand, then wherever they push him
@@ -161,7 +163,7 @@ function works(c) {                                                             
   return c.works;
 }
 function standSays() {                                                          // [class, headline, detail]
-  const s = sim; if (!s.full) return ['', 'No chase to test against', 'Nobody has logged this Hold, so there is nothing to push Tidus.'];
+  const s = sim;
   const [a, side] = st.stand, d = Math.abs(s.hold - SPOT[st.spot].target);
   if (s.win && s.ok && onLeft(st.stand)) return ['ok', 'This stand should work', "The spot on the Priest's left. It has worked in the game once so far, and it's about half as forgiving as the usual side."];
   if (s.win) return inStrip(st.stand) && s.ok ? ['ok', 'This stand works', 'Clasko and the chocobo push you from both sides and carry you over the line.'] : ['ok', 'It should work, but nobody has tested it', 'The sums say they carry you over the line from here. No logged attempt has stood in this spot with this Hold.'];
@@ -183,13 +185,13 @@ function where(w, k) {                                                         /
     const run = s.ti || c.ti, p = run[Math.min(k, run.length - 1)], q = run[0], f = Math.max(0, 1 - k / 80);   // ease from where he crossed onto the logged run
     return [p[0] + (s.cross[0] - q[0]) * f, p[1] + (s.cross[1] - q[1]) * f];
   }
-  if (w === 'cr') return k <= Math.min(s.hold, s.from) - 1 ? s.cr : c.cr[Math.min(k, c.cr.length - 1)];
+  if (w === 'cr') return k <= s.hold - 1 ? s.cr : c.cr[Math.min(k, c.cr.length - 1)];
   return k < 0 ? null : c[w][Math.min(k, c[w].length - 1)] || null;
 }
 function pos(w, f) { const k = Math.floor(f), a = where(w, k), b = f > k ? where(w, k + 1) : a; return a && b ? mix(a, b, f - k) : a; }
 function facing(f) {                                                           // the Crusader's bearing, in degrees
   const s = sim, n = f - s.talk, turn = s.b - WALK;
-  if (f >= Math.min(s.hold, s.from)) { const a = pos('cr', f), b = pos('cr', Math.min(f + 3, s.last)); return dist(a, b) > .5 ? Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI : WALK; }
+  if (f >= s.hold) { const a = pos('cr', f), b = pos('cr', Math.min(f + 3, s.last)); return dist(a, b) > .5 ? Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI : WALK; }
   return n < 0 ? WALK : n < PRAY ? WALK + turn * clamp01(n / st.spin) : WALK + turn * (1 - clamp01((n - PRAY) / st.spin));
 }
 
@@ -246,7 +248,6 @@ function status() {
   else if (n < st.talk) { what = 'Talking: the text is open, and he turns to face you'; count = `Talk ${n} of ${st.talk}`; }
   else if (k < 0) { what = 'Running to the trigger while he prays'; count = `Run ${n - st.talk} of ${st.run}`; }
   else if (k < s.hold && k < s.last) { what = n >= PRAY ? 'He turns back to the road' : k < 75 ? 'Trigger crossed: the Chocobo Knights set off' : "The chocobo is held up behind him"; count = `Hold ${k} of ${s.hold}`; }
-  else if (!s.full) { what = "Nobody has logged this Hold, so the simulation stops here"; count = HOLD.verdict(st.spot, s.hold); }
   else if (k < s.w3) { what = 'The chocobo is let go and chases Clasko'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (k < s.priest + 12) { what = 'Past W3, on the way to the Priest'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (s.ok && !s.win) { const [c, , b] = standSays(); cls = c; what = 'Fail: the Hold is right, but not the stand'; count = b; }
@@ -261,19 +262,19 @@ function status() {
 // ---------- inputs
 function refresh() {
   build(); playing = false; t = sim.first;
-  HOLD.show(st); const { hold, ok, c, full } = sim;
+  HOLD.show(st); const { hold, ok, c } = sim;
   $('result').className = 'result ' + HOLD.tone(st.spot, hold); $('total').textContent = `Hold ${hold}`; $('verdict').textContent = HOLD.verdict(st.spot, hold); $('sum').textContent = HOLD.sum(st);
   $('fixtitle').textContent = ok ? 'This timing works' : 'Change one of these to fix it';
   $('fixes').innerHTML = ok ? '<p>Move any slider by one to see how a single frame changes the chase.</p>' : HOLD.fixes(st).join('') || '<p>No single change is enough.</p>';
   $('runnote').textContent = sim.least > st.run ? `From that angle, the run takes at least ${sim.least} frames, so this Run isn't possible. It's sped up here.`
     : sim.d > 7 ? `To run it in ${st.run}, you'd have to stand further from him: about ${Math.round(sim.d)} units, when touching him is 7.`
     : sim.least < st.run ? `From there, the run takes about ${sim.least} frames, so you'd wait ${st.run - sim.least} first.` : 'Your stand and your Run fit together.';
-  const day = new Date(c.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('source').textContent = !full ? `No logged attempt had a Hold of ${hold} from ${st.spot}. The simulation stops ${sim.last < hold ? 'before' : 'when'} the chocobo is let go.`
+  const day = c.date && new Date(c.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('source').textContent = c.worked ? `Nobody has logged a Hold of ${hold} from ${st.spot}, so this chase is worked out from the rules: how fast everyone moves, where they turn, and how they push each other.`
     : `${c.auto ? 'An automated test attempt' : 'A logged attempt'} from ${day}. ` + (c.of === 1 ? 'It\'s the only one logged with this Hold.' : c.n === 1 ? `The ${c.of} logged with this Hold each went a little differently.` : c.n === c.of ? `All ${c.of} logged with this Hold went this way.` : `${c.n.toLocaleString('en-GB')} of the ${c.of.toLocaleString('en-GB')} logged with this Hold went this way.`);
   pad();
   $('scrub').min = sim.first; $('scrub').max = sim.last;
-  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ['Pray ends', sim.talk + PRAY], ['Chocobo let go', hold], ...(full ? [['W3', sim.w3], ['Priest', sim.priest]] : [])];
+  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ['Pray ends', sim.talk + PRAY], ['Chocobo let go', hold], ['W3', sim.w3], ['Priest', sim.priest]];
   $('jump').innerHTML = ev.filter(e => e[1] <= sim.last).map(([n, f]) => `<button data-f="${f}">${n}</button>`).join('');
   draw();
 }
@@ -287,21 +288,19 @@ function pad() {
   const say = (s, x, y, col, al = 'center') => { h.font = '600 13px Ubuntu, system-ui, sans-serif'; h.textAlign = al; h.lineWidth = 3; h.strokeStyle = '#000000b0'; h.strokeText(s, x, y); h.fillStyle = col; h.fillText(s, x, y); };
   h.fillStyle = '#161936'; h.fillRect(0, 0, W, H);
   h.beginPath(); CHASES.outline.road.forEach(l => { l.forEach((q, i) => i ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1]))); h.closePath(); }); h.fillStyle = '#4d5a47'; h.fill('evenodd'); h.strokeStyle = '#9fb08f'; h.lineWidth = 1.5; h.stroke();
-  if (sim.full) {
-    for (const w of ['cl', 'ch']) { h.beginPath(); let on = false; for (let k = 440; k <= sim.last; k++) { const q = sim.c[w][k]; if (q) { on ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1])); on = true; } } h.strokeStyle = COL[w] + 'aa'; h.lineWidth = 2; h.setLineDash([6, 5]); h.stroke(); h.setLineDash([]); }
-    for (const q of works(sim.c)) { const known = sim.ok && inStrip(q), p = PINCER.at(CHASES.priest, q); h.beginPath(); h.arc(PX(p[0]), PY(p[1]), PS * (known ? .4 : .2), 0, 7); h.fillStyle = known ? '#4be08add' : '#4be08a99'; h.fill(); }
-  }
+  for (const w of ['cl', 'ch']) { h.beginPath(); let on = false; for (let k = 440; k <= sim.last; k++) { const q = sim.c[w][k]; if (q) { on ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1])); on = true; } } h.strokeStyle = COL[w] + 'aa'; h.lineWidth = 2; h.setLineDash([6, 5]); h.stroke(); h.setLineDash([]); }
+  for (const q of works(sim.c)) { const known = sim.ok && inStrip(q), p = PINCER.at(CHASES.priest, q); h.beginPath(); h.arc(PX(p[0]), PY(p[1]), PS * (known ? .4 : .2), 0, 7); h.fillStyle = known ? '#4be08add' : '#4be08a99'; h.fill(); }
   ring(CHASES.priest, PINCER.FAR, null, '#e7e2c8aa', [4, 5]); ring(CHASES.priest, SIZE.pr, COL.pr, '#000'); say('Priest', W / 2, H / 2 - 3.6 * PS, COL.pr);
   say('Talk range', W / 2, H / 2 - 15.7 * PS, '#e7e2c8');
   ring(PINCER.at(CHASES.priest, st.stand), SIZE.ti, COL.ti + '99', '#000');
   const c = PINCER.at(CHASES.priest, st.stand); ring(c, .5, '#000');
-  if (sim.full) { say('Clasko', 8, H - 10, COL.cl, 'left'); say('Chocobo', 58, H - 10, COL.ch, 'left'); }
+  say('Clasko', 8, H - 10, COL.cl, 'left'); say('Chocobo', 58, H - 10, COL.ch, 'left');
   const [cls, a, b] = standSays(), box = $('standsays'); box.className = cls; box.children[0].textContent = a; box.children[1].textContent = b;
   $('usual').disabled = st.stand === USUAL;
 }
 function moveTo(stand) {                                                         // keep him in talk range, and out of the Priest
   const r = Math.hypot(...stand) || 1, k = Math.max(PINCER.NEAR, Math.min(PINCER.FAR, r)) / r; st.stand = stand === USUAL ? USUAL : stand.map(v => v * k);
-  playing = false; if (sim.full) { place(); t = Math.max(sim.first, sim.meet - 10); } pad(); draw();
+  playing = false; place(); t = Math.max(sim.first, sim.meet - 10); pad(); draw();
 }
 const spot = e => { const b = pc.getBoundingClientRect(), [px, pz] = CHASES.priest; return PINCER.stand(CHASES.priest, [px + (e.clientX - b.left - b.width / 2) / PS, pz - (e.clientY - b.top - b.height / 2) / PS]); };
 const onHim = e => { const p = spot(e); return Math.hypot(p[0] - st.stand[0], p[1] - st.stand[1]) * PS < Math.max(24, 5 * PS); };
