@@ -15,9 +15,10 @@
   .result { margin: 0 0 14px; }
   .sliders { margin: 0 0 8px; }
   canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px 10px 0 0; background: #161936; }
-  .now { min-height: 66px; padding: 10px 14px; background: var(--panel); border-radius: 0 0 10px 10px; }
+  .now { min-height: 72px; padding: 10px 14px; background: var(--panel); border-radius: 0 0 10px 10px; }
   .now b { display: block; } .now span { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
   .now b { color: var(--tone, var(--ink)); }
+  @media (max-width: 560px) { .now { min-height: 110px; } }
   .transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
   .transport button, .jump button { min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; }
   .transport button:hover, .jump button:hover { background: var(--panel); }
@@ -32,14 +33,20 @@
   .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; background: var(--c); }
   .side p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
   #runnote { min-height: 2.8em; } #source { min-height: 4.2em; }
-  @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); } }
+  #pad { aspect-ratio: 6 / 5; border-radius: 10px; cursor: grab; touch-action: pan-y; } #pad:active { cursor: grabbing; }
+  #pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .side h2 { font-size: 1rem; margin: 16px 0 4px; }
+  #standsays { min-height: 5.6em; margin: 8px 0; } #standsays b { display: block; color: var(--tone, var(--ink)); font-size: 1rem; }
+  .side .plain { min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; }
+  .side .plain:hover { background: var(--panel); } .side .plain:disabled { opacity: .45; cursor: default; }
+  @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); grid-template-rows: auto 1fr; } .cols > .side { grid-column: 2; grid-row: 1 / 3; } .cols > .standbox { grid-column: 1; grid-row: 2; } #pad { aspect-ratio: 5 / 3; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <p class="back"><a href="how-it-works.html">&larr; How the Djose Skip works</a></p>
   <h1>Djose Skip simulator</h1>
-  <p class="lead">Set your timing and watch the chase it gives.</p>
+  <p class="lead">Set your timing, choose where to stand at the Priest, and watch what happens.</p>
   <div class="controls">
     <span>Crusader on <span class="chips" data-key="spot"><button data-v="X-1">X-1</button><button data-v="X">X</button></span></span>
     <span>Text <span class="chips" data-key="lang"><button data-v="Japanese">Japanese</button><button data-v="Chinese">Chinese</button><button data-v="English">English</button></span></span>
@@ -62,22 +69,32 @@
       <div class="sliders" id="sliders"></div>
       <p id="runnote"></p>
       <div id="fixbox"><h2 id="fixtitle" style="font-size:1rem;margin:8px 0 4px"></h2><div class="fixes" id="fixes"></div></div>
-      <h2 style="font-size:1rem;margin:16px 0 4px">Where this chase comes from</h2>
+      <h2>Where this chase comes from</h2>
       <p id="source"></p>
     </div>
+    <div class="side standbox">
+      <h2>Where you stand at the Priest</h2>
+      <p>Drag Tidus, or tap a spot. Green: they carry you to the cutscene line. The small dots should work too, but nobody has tested them.</p>
+      <canvas id="pad" tabindex="0" role="img" aria-label="The Priest from above. Drag Tidus to choose where he stands, or use the arrow keys."></canvas>
+      <p id="standsays" aria-live="polite"><b></b><span></span></p>
+      <button class="plain" id="usual">Back to the usual stand</button>
+    </div>
   </div>
-  <p class="note">The talk and your run to the trigger are drawn from the numbers above. From the trigger on, everyone follows a real logged attempt with the same stop and Hold,
-    because the chase comes out the same nearly every time. Where Tidus goes after the trigger is that attempt's run, so it doesn't show what would happen from another stand at the Priest.
+  <p class="note">The talk and your run to the trigger are drawn from the numbers above. From the trigger on, everyone else follows a real logged attempt with the same stop and Hold,
+    because the chase comes out the same nearly every time. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,823 logged attempts,
+    by runners and automated, it gave the right result in 1,816. It assumes you're in place, with the Priest's text open, before they reach you.
     Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
 <script src="data/chases.js"></script>
 <script src="common.js"></script>
 <script src="hold.js"></script>
+<script src="pincer.js"></script>
 <script>
 const { PRAY, SPOT, holdOf } = HOLD, FPS = 30000 / 1001, SPEED = 1.88, UP = 15.5 * Math.PI / 180, WALK = 25.1;   // Tidus's units a frame; bearings of D-pad Up and of the Crusader's walk
 const COL = { ti: '#3fe0ff', cr: '#c58bff', ch: '#ffd24a', cl: '#4be08a', el: '#ff5b5b', pr: '#e7e2c8' };
 const SIZE = { ti: 4, cr: 3, ch: 11, cl: 3, el: 2.5, pr: 2.5 };                 // collision sizes, in game units
-const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8 };
+const USUAL = [4, 9.2];                                                        // a stand in the middle of the working strip: units past the Priest, and to the right
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, stand: USUAL };
 const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], clamp01 = DS.clamp01;
 let sim, t = 0, playing = false, speed = 1;
@@ -92,6 +109,7 @@ function chase(spot, hold) {
     for (let i = 0; i < s.length; i += 2) { x += s[i]; z += s[i + 1]; p[first + i / 2] = [x / 10, z / 10]; }
     out[w] = p;
   }
+  out.pincer = PINCER.chase(out.ch, out.cl, CHASES.priest, CHASES.cut);
   return cache[key] = out;
 }
 
@@ -114,6 +132,42 @@ function build() {
   const [W3x, W3z] = CHASES.waypoints.W3, best = q => { let m = 1e9, k0 = 0; c.cl.forEach((p, k) => { const e = dist(p, q); if (e < m) { m = e; k0 = k; } }); return k0; };
   if (full) { w3 = best([W3x, W3z]); priest = best(CHASES.priest); }
   sim = { hold, full, from, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w3, priest, ok: hold === SPOT[st.spot].target };
+  if (full) place();
+}
+
+// ---------- Tidus at the Priest: run to the stand, then wherever they push him
+function place() {
+  const s = sim, c = s.c, q = PINCER.at(CHASES.priest, st.stand), r = c.pincer.run(q);
+  // he follows the logged run until he's near, then goes straight to the stand and waits there
+  const meet = r.meet || s.last, d = k => dist(c.ti[k], q), inTime = k => d(k) / SPEED <= meet - 2 - k, ti = [];
+  let k0 = c.ti.findIndex((p, k) => k > 300 && k < meet && d(k) < 45);
+  if (k0 < 0 || !inTime(k0)) { k0 = Math.min(meet - 3, c.ti.length - 1); while (k0 > 100 && !inTime(k0)) k0--; }
+  // if the Priest is in the way, go round him on the side that's nearer
+  const p0 = c.ti[k0], pr = CHASES.priest, len = d(k0) || 1, ux = (q[0] - p0[0]) / len, uz = (q[1] - p0[1]) / len, along = (pr[0] - p0[0]) * ux + (pr[1] - p0[1]) * uz;
+  const off = (pr[0] - p0[0]) * uz - (pr[1] - p0[1]) * ux, via = along > 0 && along < len && Math.abs(off) < PINCER.NEAR ? [pr[0] - uz * 9 * (off < 0 ? -1 : 1), pr[1] + ux * 9 * (off < 0 ? -1 : 1)] : null;
+  const l1 = via ? dist(p0, via) : 0, total = via ? l1 + dist(via, q) : len, way = f => via ? f * total < l1 ? mix(p0, via, f * total / l1) : mix(via, q, (f * total - l1) / (total - l1)) : mix(p0, q, f);
+  const n = Math.max(1, Math.min(meet - 2 - k0, Math.ceil(total / SPEED)));
+  for (let k = 0; k <= s.last; k++) {
+    if (k >= k0 + n) { ti[k] = k >= meet && r.path[k] || q; continue; }
+    const p = k <= k0 ? c.ti[k] : way((k - k0) / n), e = dist(p, CHASES.priest), m = PINCER.NEAR;
+    ti[k] = e < m && e > 0 ? CHASES.priest.map((v, i) => v + (p[i] - v) * m / e) : p;           // round the Priest, not through him
+  }
+  Object.assign(s, { ti, meet, win: r.win, at: q });
+}
+const inStrip = ([a, s]) => a >= -5.5 && a <= 11.5 && s > 7.3 && s < 13;              // where stands have been tried in the game
+function works(c) {                                                             // every stand on a half-unit grid that gets carried over the line
+  if (!c.works) { c.works = []; for (let a = -15; a <= 15; a += .5) for (let s = -15; s <= 15; s += .5) { const r = Math.hypot(a, s); if (r >= PINCER.NEAR && r <= PINCER.FAR && c.pincer.run(PINCER.at(CHASES.priest, [a, s]), false).win) c.works.push([a, s]); } }
+  return c.works;
+}
+function standSays() {                                                          // [class, headline, detail]
+  const s = sim; if (!s.full) return ['', 'No chase to test against', 'Nobody has logged this Hold, so there is nothing to push Tidus.'];
+  const [a, side] = st.stand, d = Math.abs(s.hold - SPOT[st.spot].target);
+  if (s.win) return inStrip(st.stand) && s.ok ? ['ok', 'This stand works', 'Clasko and the chocobo push you from both sides and carry you over the line.'] : ['ok', 'It should work, but nobody has tested it', 'The sums say they carry you over the line from here. No logged attempt has stood in this spot with this Hold.'];
+  if (!s.ok) return [HOLD.tone(st.spot, s.hold), works(s.c).length ? 'This stand fails' : 'No stand works with this Hold', `The Hold is ${d} frame${d === 1 ? '' : 's'} too ${HOLD.tone(st.spot, s.hold)}. Fix that first: moving at the Priest can't make up for it.`];
+  const row = works(s.c).filter(q => q[1] > 0 && Math.abs(q[0] - a) <= .5).map(q => q[1]);
+  const why = side < 0 || !row.length ? 'You need to be on the right-hand side of the road, beside the Priest or a little past him.'
+    : side <= Math.min(...row) ? 'Too close to their path: you slip out between them. Stand further to the right.' : side >= Math.max(...row) ? 'Too far out: the chocobo pushes you away from Clasko. Stand closer to the road.' : 'Right on the edge: a small step would change it.';
+  return ['lost', 'The Hold is right, but not the stand', why];
 }
 
 function where(w, k) {                                                         // position at a whole frame
@@ -122,7 +176,7 @@ function where(w, k) {                                                         /
     if (k <= -s.move) return s.stand;
     if (k <= 0) { const p = mix(s.cross, s.stand, -k / s.move), e = dist(p, s.cr);       // running past him: round, not through
       return e < 7 && e > 0 ? [s.cr[0] + (p[0] - s.cr[0]) * 7 / e, s.cr[1] + (p[1] - s.cr[1]) * 7 / e] : p; }
-    const p = c.ti[Math.min(k, c.ti.length - 1)], q = c.ti[0], f = Math.max(0, 1 - k / 80);   // ease from where he crossed onto the logged run
+    const run = s.ti || c.ti, p = run[Math.min(k, run.length - 1)], q = run[0], f = Math.max(0, 1 - k / 80);   // ease from where he crossed onto the logged run
     return [p[0] + (s.cross[0] - q[0]) * f, p[1] + (s.cross[1] - q[1]) * f];
   }
   if (w === 'cr') return k <= Math.min(s.hold, s.from) - 1 ? s.cr : c.cr[Math.min(k, c.cr.length - 1)];
@@ -163,6 +217,7 @@ function draw() {
     for (let k = Math.max(sim.first, Math.floor(t) - 90); k <= t; k++) { const q = where(w, k); if (!q) continue; on ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); on = true; }
     const q = pos(w, t); if (on && q) g.lineTo(X(q[0]), Y(q[1])); g.stroke();
   }
+  if (sim.at && t > sim.hold) { g.beginPath(); g.arc(X(sim.at[0]), Y(sim.at[1]), SIZE.ti * s, 0, 7); g.strokeStyle = COL.ti; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]); }   // the stand
   dot(CHASES.priest, 'pr'); label('Priest', X(CHASES.priest[0]) + 4 * s, Y(CHASES.priest[1]) + 5 * s, COL.pr);
   g.fillStyle = '#c58bff88'; g.fillRect(X(sim.cr[0]) - 2, Y(sim.cr[1]) - 2, 4, 4);
   const cr = pos('cr', t), a = rad(facing(t)); dot(cr, 'cr');
@@ -190,7 +245,8 @@ function status() {
   else if (!s.full) { what = "Nobody has logged this Hold, so the simulation stops here"; count = HOLD.verdict(st.spot, s.hold); }
   else if (k < s.w3) { what = 'The chocobo is let go and chases Clasko'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (k < s.priest + 12) { what = 'Past W3, on the way to the Priest'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
-  else { cls = HOLD.tone(st.spot, s.hold); what = s.ok ? 'Success: they carry Tidus to the cutscene line' : `Fail: Hold too ${cls}`;
+  else if (s.ok && !s.win) { const [c, , b] = standSays(); cls = c; what = 'Fail: the Hold is right, but not the stand'; count = b; }
+  else { cls = s.win ? 'ok' : HOLD.tone(st.spot, s.hold); what = s.win ? 'Success: they carry Tidus to the cutscene line' : `Fail: Hold too ${cls}`;
     const d = Math.abs(s.hold - SPOT[st.spot].target); count = s.ok ? HOLD.verdict(st.spot, s.hold) : `By ${d} frame${d === 1 ? '' : 's'}. ${cls === 'long' ? 'Less Spin makes it shorter: stand closer to straight in front of him' : 'More Spin makes it longer: stand further round to his side'}`; }
   $('what').textContent = what; $('count').textContent = count; $('now').className = 'now ' + cls;
   $('scrub').value = k; $('scrub').setAttribute('aria-valuetext', `${k} frames from the trigger: ${what}`);
@@ -203,20 +259,62 @@ function refresh() {
   build(); playing = false; t = sim.first;
   HOLD.show(st); const { hold, ok, c, full } = sim;
   $('result').className = 'result ' + HOLD.tone(st.spot, hold); $('total').textContent = `Hold ${hold}`; $('verdict').textContent = HOLD.verdict(st.spot, hold); $('sum').textContent = HOLD.sum(st);
-  $('fixtitle').textContent = ok ? 'This one works' : 'Change one of these to fix it';
+  $('fixtitle').textContent = ok ? 'This timing works' : 'Change one of these to fix it';
   $('fixes').innerHTML = ok ? '<p>Move any slider by one to see how a single frame changes the chase.</p>' : HOLD.fixes(st).join('') || '<p>No single change is enough.</p>';
   $('runnote').textContent = sim.least > st.run ? `From that angle, the run takes at least ${sim.least} frames, so this Run isn't possible. It's sped up here.`
     : sim.d > 7 ? `To run it in ${st.run}, you'd have to stand further from him: about ${Math.round(sim.d)} units, when touching him is 7.`
     : sim.least < st.run ? `From there, the run takes about ${sim.least} frames, so you'd wait ${st.run - sim.least} first.` : 'Your stand and your Run fit together.';
   const day = new Date(c.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   $('source').textContent = !full ? `No logged attempt had a Hold of ${hold} from ${st.spot}. The simulation stops ${sim.last < hold ? 'before' : 'when'} the chocobo is let go.`
-    : `${c.auto ? 'An automated test attempt' : 'A logged attempt'} from ${day}. ` + (c.of === 1 ? 'It\'s the only one logged with this Hold.' : c.n === 1 ? `The ${c.of} logged with this Hold each went a little differently.` : c.n === c.of ? `All ${c.of} logged with this Hold went this way.` : `${c.n.toLocaleString('en-GB')} of the ${c.of.toLocaleString('en-GB')} logged with this Hold went this way.`)
-      + (c.priest ? '' : " Tidus wasn't in the usual place at the Priest in this one.");
+    : `${c.auto ? 'An automated test attempt' : 'A logged attempt'} from ${day}. ` + (c.of === 1 ? 'It\'s the only one logged with this Hold.' : c.n === 1 ? `The ${c.of} logged with this Hold each went a little differently.` : c.n === c.of ? `All ${c.of} logged with this Hold went this way.` : `${c.n.toLocaleString('en-GB')} of the ${c.of.toLocaleString('en-GB')} logged with this Hold went this way.`);
+  pad();
   $('scrub').min = sim.first; $('scrub').max = sim.last;
   const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ['Pray ends', sim.talk + PRAY], ['Chocobo let go', hold], ...(full ? [['W3', sim.w3], ['Priest', sim.priest]] : [])];
   $('jump').innerHTML = ev.filter(e => e[1] <= sim.last).map(([n, f]) => `<button data-f="${f}">${n}</button>`).join('');
   draw();
 }
+// ---------- the stand: a close-up of the Priest you can drag Tidus around in
+const pc = $('pad'), h = pc.getContext('2d'); let PX, PY, PS = 1;
+function pad() {
+  const dpr = window.devicePixelRatio || 1, W = pc.clientWidth, H = pc.clientHeight, [px, pz] = CHASES.priest; if (!W) return;
+  pc.width = Math.round(W * dpr); pc.height = Math.round(H * dpr); h.setTransform(dpr, 0, 0, dpr, 0, 0);
+  PS = H / 40; PX = x => W / 2 + (x - px) * PS; PY = z => H / 2 - (z - pz) * PS;
+  const ring = (q, r, fill, line, dash = []) => { h.beginPath(); h.arc(PX(q[0]), PY(q[1]), r * PS, 0, 7); if (fill) { h.fillStyle = fill; h.fill(); } if (line) { h.strokeStyle = line; h.lineWidth = 1.5; h.setLineDash(dash); h.stroke(); h.setLineDash([]); } };
+  const say = (s, x, y, col, al = 'center') => { h.font = '600 13px Ubuntu, system-ui, sans-serif'; h.textAlign = al; h.lineWidth = 3; h.strokeStyle = '#000000b0'; h.strokeText(s, x, y); h.fillStyle = col; h.fillText(s, x, y); };
+  h.fillStyle = '#161936'; h.fillRect(0, 0, W, H);
+  h.beginPath(); CHASES.outline.road.forEach(l => { l.forEach((q, i) => i ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1]))); h.closePath(); }); h.fillStyle = '#4d5a47'; h.fill('evenodd'); h.strokeStyle = '#9fb08f'; h.lineWidth = 1.5; h.stroke();
+  if (sim.full) {
+    for (const w of ['cl', 'ch']) { h.beginPath(); let on = false; for (let k = 440; k <= sim.last; k++) { const q = sim.c[w][k]; if (q) { on ? h.lineTo(PX(q[0]), PY(q[1])) : h.moveTo(PX(q[0]), PY(q[1])); on = true; } } h.strokeStyle = COL[w] + 'aa'; h.lineWidth = 2; h.setLineDash([6, 5]); h.stroke(); h.setLineDash([]); }
+    for (const q of works(sim.c)) { const known = sim.ok && inStrip(q), p = PINCER.at(CHASES.priest, q); h.beginPath(); h.arc(PX(p[0]), PY(p[1]), PS * (known ? .4 : .2), 0, 7); h.fillStyle = known ? '#4be08add' : '#4be08a99'; h.fill(); }
+  }
+  ring(CHASES.priest, PINCER.FAR, null, '#e7e2c8aa', [4, 5]); ring(CHASES.priest, SIZE.pr, COL.pr, '#000'); say('Priest', W / 2, H / 2 - 3.6 * PS, COL.pr);
+  say('Talk range', W / 2, H / 2 - 15.7 * PS, '#e7e2c8');
+  ring(PINCER.at(CHASES.priest, st.stand), SIZE.ti, COL.ti + '99', '#000');
+  const c = PINCER.at(CHASES.priest, st.stand); ring(c, .5, '#000');
+  if (sim.full) { say('Clasko', 8, H - 10, COL.cl, 'left'); say('Chocobo', 58, H - 10, COL.ch, 'left'); }
+  const [cls, a, b] = standSays(), box = $('standsays'); box.className = cls; box.children[0].textContent = a; box.children[1].textContent = b;
+  $('usual').disabled = st.stand === USUAL;
+}
+function moveTo(stand) {                                                         // keep him in talk range, and out of the Priest
+  const r = Math.hypot(...stand) || 1, k = Math.max(PINCER.NEAR, Math.min(PINCER.FAR, r)) / r; st.stand = stand === USUAL ? USUAL : stand.map(v => v * k);
+  playing = false; if (sim.full) { place(); t = Math.max(sim.first, sim.meet - 10); } pad(); draw();
+}
+const spot = e => { const b = pc.getBoundingClientRect(), [px, pz] = CHASES.priest; return PINCER.stand(CHASES.priest, [px + (e.clientX - b.left - b.width / 2) / PS, pz - (e.clientY - b.top - b.height / 2) / PS]); };
+const onHim = e => { const p = spot(e); return Math.hypot(p[0] - st.stand[0], p[1] - st.stand[1]) * PS < Math.max(24, 5 * PS); };
+let grip = null;
+pc.addEventListener('pointerdown', e => { if (!onHim(e)) return; const p = spot(e); grip = [st.stand[0] - p[0], st.stand[1] - p[1]]; pc.setPointerCapture(e.pointerId); });
+pc.addEventListener('pointermove', e => { if (grip) { const p = spot(e); moveTo([p[0] + grip[0], p[1] + grip[1]]); } });
+pc.addEventListener('click', e => { if (grip === null) moveTo(spot(e)); grip = null; });
+pc.addEventListener('pointercancel', () => grip = null);
+pc.addEventListener('touchstart', e => { if (onHim(e.touches[0])) e.preventDefault(); }, { passive: false });       // dragging him doesn't scroll the page; anywhere else does
+pc.addEventListener('touchend', () => setTimeout(() => grip = null));
+pc.addEventListener('keydown', e => {
+  const d = { ArrowUp: [0, .5], ArrowDown: [0, -.5], ArrowLeft: [-.5, 0], ArrowRight: [.5, 0] }[e.key]; if (!d) return; e.preventDefault();
+  const p = PINCER.at(CHASES.priest, st.stand); moveTo(PINCER.stand(CHASES.priest, [p[0] + d[0], p[1] + d[1]]));
+});
+$('usual').onclick = () => moveTo(USUAL);
+new ResizeObserver(() => pad()).observe(pc);
+
 function set(k, v) { st[k] = v; if (k === 'spot' || k === 'lang') HOLD.start(st); refresh(); }
 function go(f) { playing = false; t = Math.max(sim.first, Math.min(sim.last, f)); draw(); }
 let before = 0;
