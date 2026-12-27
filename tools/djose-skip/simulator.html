@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Djose Skip - simulator</title>
 <link rel="stylesheet" href="common.css">
@@ -32,6 +31,11 @@
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; color: var(--dim); font-size: 13px; }
   .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; background: var(--c); }
   .side p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+  #enc { border-color: #b98cff; } .encbox button:disabled { opacity: .45; cursor: default; }
+  .encbox { align-items: stretch; } .encbox > div { display: flex; flex-direction: column; gap: 6px; }
+  @media (max-width: 560px) { .encbox > div { flex-direction: row; } .encbox .encsays { flex-basis: 100%; min-height: 8em; } }
+  .encsays { flex: 1 1 0; margin: 0; padding: 8px 14px; min-height: 5.6em; border-radius: 8px; background: var(--panel); border-left: 6px solid var(--tone, var(--line)); }
+  .encsays.bad { --tone: var(--lost); } .encsays b { display: block; color: var(--tone, var(--ink)); } .encsays span { color: var(--dim); font-size: 14px; }
   #runnote { min-height: 2.8em; } #source { min-height: 4.2em; }
   #pad { aspect-ratio: 6 / 5; border-radius: 10px; cursor: grab; touch-action: pan-y; } #pad:active { cursor: grabbing; }
   #pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -60,6 +64,7 @@
         <button id="back" aria-label="One frame back">&minus;1 frame</button><button id="fwd" aria-label="One frame forward">+1 frame</button>
         <span class="chips" id="speed" role="group" aria-label="Speed"><button data-v="0.25">&frac14;&times;</button><button data-v="0.5">&frac12;&times;</button><button data-v="1">1&times;</button><button data-v="2">2&times;</button></span>
       </div>
+      <div class="encbox transport"><div><button id="enc">Encounter</button><button id="encoff" disabled>Remove</button></div><p class="encsays" id="encsays" aria-live="polite"><b></b><span></span></p></div>
       <input id="scrub" type="range" step="1" aria-label="Frame">
       <div class="jump" id="jump"></div>
       <div class="legend"><span style="--c:var(--tidus)"><i></i>Tidus</span><span style="--c:var(--crus)"><i></i>Crusader</span><span style="--c:var(--choco)"><i></i>Chocobo</span><span style="--c:var(--clasko)"><i></i>Clasko</span><span style="--c:var(--elma)"><i></i>Elma</span><span style="--c:#e7e2c8"><i></i>Priest</span></div>
@@ -86,6 +91,7 @@
     because the chase comes out the same nearly every time. If nobody has logged that Hold, the chase is worked out from the rules instead. For 64 of the 66 logged pairs of stop and Hold,
     the same rules keep everyone within 0.3 units of where they really were until just before the Priest; the other two are a frame out. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,989 logged attempts,
     by runners and automated, it gave the right result in 1,981. With Elma pushing first, it was right in 357 of 365, nearly all of them automated tests from X-1. The misses were at the edges of the areas. It assumes you're in place, with the Priest's text open, before they reach you.
+    What an encounter does was checked against 50 logged attempts with one after the release: the gap between Clasko and the chocobo came out exactly right in 44, and one frame out in 4 more.
     Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
 <script src="data/chases.js"></script>
@@ -98,10 +104,10 @@ const { PRAY, SPOT, holdOf } = HOLD, FPS = 30000 / 1001, SPEED = 1.88, UP = 15.5
 const COL = { ti: '#3fe0ff', cr: '#c58bff', ch: '#ffd24a', cl: '#4be08a', el: '#ff5b5b', pr: '#e7e2c8' };
 const SIZE = { ti: 4, cr: 3, ch: 11, cl: 3, el: 2.5, pr: 2.5 };                 // collision sizes, in game units
 const USUAL = [9, 9.5];                                                        // the middle of the area that works any time: units past the Priest, and to the right
-const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, stand: USUAL, early: false };
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, stand: USUAL, early: false, enc: [] };
 const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], clamp01 = DS.clamp01;
-let sim, t = 0, playing = false, speed = 1;
+let sim, t = 0, playing = false, speed = 1, fight = null;                         // fight: the countdown while an encounter is on
 
 // ---------- the chases: unpack a logged one, or work it out if nobody has logged that Hold; each one only once
 const cache = {};
@@ -121,9 +127,23 @@ function chase(spot, hold) {
   return cache[key] = out;
 }
 
+// ---------- the same chase with encounters in it
+const LETGO = 2, STOPPED = [0, 0, 0, 0, .35, .53, .7, .88];                      // frames until he lets go if one ends his prayer (1 to 5 in the logs); how Tidus gets back up to speed after one
+function chaseWith(spot, hold, enc) {
+  const key = spot + hold + ':' + enc; if (cache[key]) return cache[key];
+  const w = CHASE.run(spot, hold, CHASES.priest, enc), run = chase(spot, SPOT[spot].target).ti, ti = []; let u = 0, since = 99;
+  for (let k = 0; k <= run.length + 40; k++) {
+    if (enc.includes(k)) { u -= 2; since = 0; }
+    if (k) u += STOPPED[since++] ?? 1;
+    const i = Math.min(Math.floor(u), run.length - 1), a = run[Math.max(0, i)], b = run[Math.min(run.length - 1, i + 1)]; ti[k] = mix(a, b, Math.max(0, u - Math.floor(u)));
+  }
+  return cache[key] = { ...w, ti, pincer: PINCER.chase(w.ch, w.cl, w.el, CHASES.priest, CHASES.cut), worked: true };
+}
+const passes = (path, from = 300) => { const [x, z] = CHASES.priest; for (let k = from; k < path.length; k++) if (path[k] && path[k][0] + path[k][1] >= x + z) return k; return null; };
+
 // ---------- build the whole attempt from the numbers
 function build() {
-  const hold = holdOf(st), c = chase(st.spot, hold);
+  const enc = st.enc, set = holdOf(st), cut = enc.length > 0 && enc[0] < set, hold = cut ? Math.min(set, enc[0] + LETGO) : set, c = enc.length ? chaseWith(st.spot, hold, enc) : chase(st.spot, hold);
   const cr = CHASES.stops[st.spot], talk = -(st.talk + st.run), ang = st.spin === 1 ? 6 : st.spin === 15 ? 100 : st.spin === 30 ? 180 : st.spin * 6 + 3;
   // where Tidus stands: touching the Crusader at the angle that gives this Spin, or further out if the Run needs it (talk range is 15)
   const b = rad(WALK - ang), [[ax, az], [bx, bz]] = CHASES.trig, slope = (bz - az) / (bx - ax);
@@ -134,8 +154,8 @@ function build() {
   if (need(d) > st.run) d = 7;
   const stand = at(d), len = reach(stand), cross = [stand[0] + Math.sin(UP) * len, stand[1] + Math.cos(UP) * len], least = need(d), move = Math.min(least, st.run);
   const last = c.ch.length - 1;
-  const [W3x, W3z] = CHASES.waypoints.W3, best = q => { let m = 1e9, k0 = 0; c.cl.forEach((p, k) => { const e = dist(p, q); if (e < m) { m = e; k0 = k; } }); return k0; };
-  sim = { hold, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w3: best([W3x, W3z]), priest: best(CHASES.priest), ok: hold === SPOT[st.spot].target };
+  const [W3x, W3z] = CHASES.waypoints.W3, best = (q, w = 'cl', from = 0) => { let m = 1e9, k0 = 0; c[w].forEach((p, k) => { if (k < from) return; const e = dist(p, q); if (e < m) { m = e; k0 = k; } }); return k0; };
+  sim = { cut, set, plain: enc.length ? chaseWith(st.spot, set, []) : null, hold, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w1: best(CHASES.waypoints.W1, 'ch', hold), w2: best(CHASES.waypoints.W2, 'ch', hold), w3: best([W3x, W3z]), priest: best(CHASES.priest), ok: !cut && hold === SPOT[st.spot].target };
   place();
 }
 
@@ -158,7 +178,7 @@ function place() {
     const p = k <= k0 ? c.ti[k] : way((k - k0) / n), e = dist(p, CHASES.priest), m = PINCER.NEAR;
     ti[k] = e < m && e > 0 ? CHASES.priest.map((v, i) => v + (p[i] - v) * m / e) : p;           // round the Priest, not through him
   }
-  Object.assign(s, { ti, meet, win: r.win, at: q });
+  Object.assign(s, { ti, there: k0 + n, meet, win: r.win, at: q });
 }
 // every quarter-unit stand by when it works: 'any' time, only 'before' (with Elma's push) or only 'after' her
 const STEP = .25;
@@ -179,6 +199,8 @@ function areas(c) {
 const here = (list, p) => list.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < STEP);
 function standSays() {                                                          // [class, headline, detail]
   const s = sim, z = areas(s.c), p = st.stand, [a, side] = p, d = Math.abs(s.hold - SPOT[st.spot].target), all = [...z.any, ...z.before, ...z.after];
+  if (s.cut && !s.win) return ['short', 'The encounter ended his prayer', "The chocobo was let go too early, so it doesn't matter where you stand."];
+  if (st.enc.length && s.ok && !all.length) return ['lost', 'The encounter ruined this one', 'No place to stand at the Priest works now. Remove the encounter to try again.'];
   if (!s.ok && !s.win) return [HOLD.tone(st.spot, s.hold), all.length ? 'This stand fails' : 'No stand works with this Hold', `The Hold is ${d} frame${d === 1 ? '' : 's'} too ${HOLD.tone(st.spot, s.hold)}. Fix that first: moving at the Priest can't make up for it.`];
   if (s.win && !s.ok) return ['ok', 'It should work, but nobody has tested it', 'The sums say they carry you over the line from here. No logged attempt has stood in this spot with this Hold.'];
   if (s.win) {
@@ -235,7 +257,7 @@ function draw() {
   map(X, Y, s, false);
   const [ta, tb] = CHASES.trig, [ca, cb] = CHASES.cut;
   label('Trigger', X(tb[0]) - 52, Y(tb[1]) - 8, '#ff9be5'); label('Cutscene line', X((ca[0] + cb[0]) / 2) + 6, Y((ca[1] + cb[1]) / 2), '#e8d48a');
-  const w3 = CHASES.waypoints.W3; g.fillStyle = '#d9c98a'; g.fillRect(X(w3[0]) - 4, Y(w3[1]) - 4, 8, 8); label('W3', X(w3[0]) + 9, Y(w3[1]) + 4, '#d9c98a');
+  for (const n of ['W1', 'W2', 'W3', 'W4', 'W5']) { const w = CHASES.waypoints[n]; g.fillStyle = '#d9c98a'; g.fillRect(X(w[0]) - 4, Y(w[1]) - 4, 8, 8); }
   const dot = (q, w) => { g.beginPath(); g.arc(X(q[0]), Y(q[1]), Math.max(3, SIZE[w] * s), 0, 7); g.fillStyle = COL[w] + (w === 'ch' ? 'cc' : ''); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); };
   for (const w of ['el', 'cl', 'ch', 'ti']) {                                   // trails: the last 3 seconds
     g.strokeStyle = COL[w] + '88'; g.lineWidth = 2; g.beginPath(); let on = false;
@@ -248,39 +270,96 @@ function draw() {
   const cr = pos('cr', t), a = rad(facing(t)); dot(cr, 'cr');
   g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(cr[0]), Y(cr[1])); g.lineTo(X(cr[0] + Math.sin(a) * 5.5), Y(cr[1] + Math.cos(a) * 5.5)); g.stroke();
   for (const w of ['el', 'cl', 'ch', 'ti']) { const q = pos(w, t); if (q) dot(q, w); }
+  for (const n of ['W1', 'W2', 'W3', 'W4', 'W5']) { const w = CHASES.waypoints[n]; label(n, X(w[0]) + 9, Y(w[1]) + 4, '#d9c98a'); }
+  if (sim.plain && t > st.enc[0]) {                                              // dashed: where they'd be without the encounter
+    const f = Math.min(t - st.enc.filter(k => k <= t).length, sim.plain.ch.length - 1), i = Math.floor(f); let far = 0;
+    for (const w of ['cl', 'ch']) {
+      const a = sim.plain[w][i], b = sim.plain[w][i + 1] || a, q = a && mix(a, b, f - i), p = pos(w, t); if (!q || !p) continue;
+      const e = dist(p, q); if (e < .15) continue; far = Math.max(far, e);
+      g.beginPath(); g.arc(X(q[0]), Y(q[1]), SIZE[w] * s, 0, 7); g.strokeStyle = COL[w]; g.lineWidth = 2; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]);
+    }
+    if (far > 1) label('Dashed: without the encounter', 12, 24, '#fff');
+  }
 
   // the whole road, small, in the corner
   const mw = Math.min(190, W * .3), mh = mw * 1.22, mx = W - mw - 8, my = H - mh - 8, ms = mw / 900;
   g.save(); g.beginPath(); g.roundRect(mx, my, mw, mh, 7); g.fillStyle = '#11132aee'; g.fill(); g.strokeStyle = '#ffffff33'; g.lineWidth = 1; g.stroke(); g.clip();
   const MX = x => mx + (x + 220) * ms, MY = z => my + mh - (z + 210) * ms;
   map(MX, MY, ms, true);
+  g.fillStyle = '#d9c98a'; for (const n of ['W1', 'W2', 'W3', 'W4', 'W5']) { const w = CHASES.waypoints[n]; g.fillRect(MX(w[0]) - 1.5, MY(w[1]) - 1.5, 3, 3); }
   for (const w of ['pr', 'cr', 'el', 'cl', 'ch', 'ti']) { const q = w === 'pr' ? CHASES.priest : pos(w, t); if (!q) continue; g.beginPath(); g.arc(MX(q[0]), MY(q[1]), w === 'ch' ? 4 : 2.8, 0, 7); g.fillStyle = COL[w]; g.fill(); }
   g.restore();
+  if (fight) countdown(W, H);
   status();
+}
+function countdown(W, H) {
+  const left = Math.max(0, fight.end - performance.now()), f = left / FIGHT, r = Math.min(W, H) * .13, x = W / 2, y = H / 2;
+  g.fillStyle = `rgba(17, 19, 42, ${Math.min(.72, (1 - f) * 6, f * 6 + .2)})`; g.fillRect(0, 0, W, H);
+  g.lineWidth = 7; g.strokeStyle = '#ffffff2e'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  g.strokeStyle = '#b98cff'; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + f * 2 * Math.PI); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `700 ${Math.round(r * .95)}px Ubuntu, system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillText(Math.ceil(left / 1000), x, y + 2); g.textBaseline = 'alphabetic';
+  g.font = '700 20px Ubuntu, system-ui, sans-serif'; g.fillText('Encounter!', x, y - r - 20); g.font = '600 14px Ubuntu, system-ui, sans-serif'; g.fillText('Everyone waits until the battle is over', x, y + r + 32); g.textAlign = 'start';
 }
 
 function status() {
   const s = sim, k = Math.floor(t), n = k - s.talk, sec = f => (f / FPS).toFixed(1) + ' s';
   let what, count, cls = '';
-  if (n < 0) { what = 'About to talk to the Crusader'; count = 'Press Play'; }
+  if (fight) { what = 'In a battle'; count = `Encounter ${k} frames after the trigger`; }
+  else if (n < 0) { what = 'About to talk to the Crusader'; count = 'Press Play'; }
   else if (k < -s.move && n >= st.talk) { what = 'Waiting before you run'; count = `Frame ${n - st.talk} of the Run`; }
   else if (n < st.talk) { what = 'Talking: the text is open, and he turns to face you'; count = `Talk ${n} of ${st.talk}`; }
   else if (k < 0) { what = 'Running to the trigger while he prays'; count = `Run ${n - st.talk} of ${st.run}`; }
   else if (k < s.hold && k < s.last) { what = n >= PRAY ? 'He turns back to the road' : k < 75 ? 'Trigger crossed: the Chocobo Knights set off' : "The chocobo is held up behind him"; count = `Hold ${k} of ${s.hold}`; }
   else if (k < s.w3) { what = 'The chocobo is let go and chases Clasko'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (k < s.priest + 12) { what = 'Past W3, on the way to the Priest'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
+  else if (s.cut && !s.win) { cls = 'short'; what = 'Fail: the encounter ended his prayer'; count = `The chocobo was let go after ${s.hold} frames instead of ${s.set}`; }
   else if (s.ok && !s.win) { const [c, a, b] = standSays(); cls = c; what = 'Fail: ' + a[0].toLowerCase() + a.slice(1); count = b; }
   else { cls = s.win ? 'ok' : HOLD.tone(st.spot, s.hold); what = s.win ? 'Success: they carry Tidus to the cutscene line' : `Fail: Hold too ${cls}`;
     const d = Math.abs(s.hold - SPOT[st.spot].target); count = s.ok ? HOLD.verdict(st.spot, s.hold) : `By ${d} frame${d === 1 ? '' : 's'}. ${cls === 'long' ? 'Less Spin makes it shorter: stand closer to straight in front of him' : 'More Spin makes it longer: stand further round to his side'}`; }
   $('what').textContent = what; $('count').textContent = count; $('now').className = 'now ' + cls;
   $('scrub').value = k; $('scrub').setAttribute('aria-valuetext', `${k} frames from the trigger: ${what}`);
   $('jump').querySelectorAll('button').forEach(b => b.classList.toggle('past', +b.dataset.f <= k));
-  $('play').textContent = playing ? 'Pause' : t >= s.last ? 'Replay' : 'Play';
+  const no = noFight(k); $('enc').disabled = !!no || !!fight; if (!st.enc.length) encSays('', fight ? 'Encounter!' : 'What if you get an encounter?', fight ? 'Press Skip to jump past the battle.' : no || 'Press Encounter to see what a battle at this moment does to the chase.');
+  $('play').textContent = fight ? 'Skip' : playing ? 'Pause' : t >= s.last ? 'Replay' : 'Play';
 }
 
+// ---------- encounters
+const FIGHT = 4000, APART = 120;                                                 // the countdown; and the logs' closest two encounters were 225 units of running apart
+function noFight(k) {                                                            // why there can't be one now, or ''
+  if (k < 5) return 'Encounters can be added once Tidus has crossed the trigger.';
+  if (k >= sim.there) return "Tidus is at the Priest. You don't get encounters while standing still.";
+  if (st.enc.some(e => k < e)) return 'There is an encounter later on. Remove it to add one here.';
+  return st.enc.some(e => k < e + APART) ? 'Too soon after the last encounter for another one.' : '';
+}
+const encSays = (cls, a, b) => { const e = $('encsays'); if (e.children[1].textContent === b && e.children[0].textContent === a) return; e.className = 'encsays ' + cls; e.children[0].textContent = a; e.children[1].textContent = b; };
+function startFight() {
+  const k = Math.floor(t); if (fight || noFight(k)) return;
+  fight = { k, resume: playing, end: performance.now() + FIGHT }; playing = false; t = k;
+  const loop = now => { if (!fight) return; if (now >= fight.end) return endFight(); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+}
+function endFight() {
+  const { k, resume } = fight, was = sim.ok && works(); fight = null; st.enc = [...st.enc, k]; build(); marks(); pad(); report(k, was); t = k;
+  if (resume) play(); else draw();
+}
+const works = () => { const z = areas(sim.c); return z.any.length + z.before.length + z.after.length > 0; };
+function report(k, was) {                                                        // what this encounter did; was: could the skip still work before it?
+  const s = sim, [name] = ['W1', 'W2', 'W3'].map(w => [w, Math.min(dist(s.plain.ch[k] || [0, 0], CHASES.waypoints[w]), dist(s.plain.cl[k] || [0, 0], CHASES.waypoints[w]))]).sort((a, b) => a[1] - b[1])[0];
+  const at = `Encounter ${k} frames after the trigger. `, c = passes(s.c.cl), h = passes(s.c.ch), gap = c && h ? h - c : null, good = passes(s.plain.ch) - passes(s.plain.cl);
+  if (s.cut && k === st.enc[0]) return encSays('bad', 'Skip ruined: it ended his prayer', at + `The Crusader lets the chocobo go straight away, about ${s.set - s.hold} frames too early.`);
+  if (!was) return encSays('lost', 'The skip had already failed', at + (st.enc.length > 1 ? 'An earlier encounter had ruined it.' : 'The Hold was wrong before it.'));
+  if (!works()) return encSays('bad', k === s.hold ? 'Skip ruined: he was just letting the chocobo go' : name === 'W3' ? 'Skip ruined: they were turning at W3' : `Skip ruined: the chocobo was turning at ${name}`, at + (k === s.hold ? '' : `After the battle ${name === 'W3' ? 'they turn a little too early and cut' : 'it turns a little too early and cuts'} the corner. `) + `The chocobo passes the Priest ${gap === null ? 'at the wrong time' : gap < 0 ? `${-gap} frame${gap === -1 ? '' : 's'} before Clasko` : gap === 0 ? 'level with Clasko' : `${gap} frame${gap === 1 ? '' : 's'} after Clasko`}; it should be ${good} after, and they're a little off their usual line.` + (name === 'W2' ? ' (From the simulation only: nobody has logged one here.)' : ''));
+  encSays('ok', 'Not ruined', at + 'It doesn\'t change the pincer. Tidus stops for a moment, so he reaches the Priest a little later.' + (s.win ? '' : ' But where you stand at the Priest fails.'));
+}
+function noEnc() { fight = null; st.enc = []; }
+
 // ---------- inputs
+function marks() {                                                               // the timeline and its jumps
+  $('scrub').min = sim.first; $('scrub').max = sim.last; $('encoff').disabled = !st.enc.length;
+  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ...(sim.cut ? [] : [['Pray ends', sim.talk + PRAY]]), ['Chocobo let go', sim.hold], ['W1', sim.w1], ['W2', sim.w2], ['W3', sim.w3], ['Priest', sim.priest], ...st.enc.map(k => ['Encounter', k])].sort((a, b) => a[1] - b[1]);
+  $('jump').innerHTML = ev.filter(e => e[1] <= sim.last).map(([n, f]) => `<button data-f="${f}">${n}</button>`).join('');
+}
 function refresh() {
-  build(); playing = false; t = sim.first;
+  noEnc(); build(); playing = false; t = sim.first;
   HOLD.show(st); const { hold, ok, c } = sim;
   $('result').className = 'result ' + HOLD.tone(st.spot, hold); $('total').textContent = `Hold ${hold}`; $('verdict').textContent = HOLD.verdict(st.spot, hold); $('sum').textContent = HOLD.sum(st);
   $('fixtitle').textContent = ok ? 'This timing works' : 'Change one of these to fix it';
@@ -292,10 +371,7 @@ function refresh() {
   $('source').textContent = c.worked ? `Nobody has logged a Hold of ${hold} from ${st.spot}, so this chase is worked out from the rules: how fast everyone moves, where they turn, and how they push each other.`
     : `${c.auto ? 'An automated test attempt' : 'A logged attempt'} from ${day}. ` + (c.of === 1 ? 'It\'s the only one logged with this Hold.' : c.n === 1 ? `The ${c.of} logged with this Hold each went a little differently.` : c.n === c.of ? `All ${c.of} logged with this Hold went this way.` : `${c.n.toLocaleString('en-GB')} of the ${c.of.toLocaleString('en-GB')} logged with this Hold went this way.`);
   pad();
-  $('scrub').min = sim.first; $('scrub').max = sim.last;
-  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ['Pray ends', sim.talk + PRAY], ['Chocobo let go', hold], ['W3', sim.w3], ['Priest', sim.priest]];
-  $('jump').innerHTML = ev.filter(e => e[1] <= sim.last).map(([n, f]) => `<button data-f="${f}">${n}</button>`).join('');
-  draw();
+  marks(); draw();
 }
 // ---------- the stand: a close-up of the Priest you can drag Tidus around in
 const pc = $('pad'), h = pc.getContext('2d'); let PX, PY, PS = 1;
@@ -328,7 +404,7 @@ function pad() {
 }
 function moveTo(stand) {                                                         // keep him in talk range, and out of the Priest
   const r = Math.hypot(...stand) || 1, k = Math.max(PINCER.NEAR, Math.min(PINCER.FAR, r)) / r; st.stand = stand === USUAL ? USUAL : stand.map(v => v * k);
-  playing = false; place(); t = Math.max(sim.first, sim.meet - 10); pad(); draw();
+  playing = false; fight = null; place(); t = Math.max(sim.first, sim.meet - 10); pad(); draw();
 }
 const spot = e => { const b = pc.getBoundingClientRect(), [px, pz] = CHASES.priest; return PINCER.stand(CHASES.priest, [px + (e.clientX - b.left - b.width / 2) / PS, pz - (e.clientY - b.top - b.height / 2) / PS]); };
 const onHim = e => { const p = spot(e); return Math.hypot(p[0] - st.stand[0], p[1] - st.stand[1]) * PS < Math.max(24, 5 * PS); };
@@ -349,7 +425,7 @@ $('when').addEventListener('click', e => { const b = e.target.closest('button');
 new ResizeObserver(() => pad()).observe(pc);
 
 function set(k, v) { st[k] = v; if (k === 'spot' || k === 'lang') HOLD.start(st); refresh(); }
-function go(f) { playing = false; t = Math.max(sim.first, Math.min(sim.last, f)); draw(); }
+function go(f) { playing = false; fight = null; t = Math.max(sim.first, Math.min(sim.last, f)); draw(); }
 let before = 0;
 function tick(now) {
   if (!playing) return;
@@ -357,7 +433,10 @@ function tick(now) {
   if (t >= sim.last) playing = false;
   draw(); if (playing) requestAnimationFrame(tick);
 }
-$('play').onclick = () => { if (playing) { playing = false; draw(); return; } if (t >= sim.last) t = sim.first; playing = true; before = performance.now(); requestAnimationFrame(tick); };
+function play() { if (t >= sim.last) t = sim.first; playing = true; before = performance.now(); requestAnimationFrame(tick); }
+$('play').onclick = () => { if (fight) endFight(); else if (playing) { playing = false; draw(); } else play(); };
+$('enc').onclick = startFight;
+$('encoff').onclick = () => { const k = Math.min(...st.enc); noEnc(); build(); marks(); pad(); go(k); };
 $('back').onclick = () => go(Math.ceil(t) - 1); $('fwd').onclick = () => go(Math.floor(t) + 1);
 $('scrub').addEventListener('input', e => go(+e.target.value));
 $('jump').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.f); });

@@ -11,8 +11,10 @@ const CHASE = (() => {
   // keep every digit: the corner past the Priest makes a difference of 0.0001 here about a thousand times bigger
   const who = Object.keys(ROUTE), all = [...who, 'pr'], pairs = all.flatMap((a, i) => all.slice(i + 1).map(b => [a, b]));
 
-  // -> { cr, ch, cl, el }: a list of positions each, from the trigger to the end
-  function run(spot, hold, priest) {
+  // -> { cr, ch, cl, el }: a list of positions each, from the trigger to the end.
+  // battles: frames an encounter starts on. Afterwards everyone is a frame further back, but still faces the way he had already turned,
+  // so whoever is in a corner cuts it a little (tested by sim/battle_check.py)
+  function run(spot, hold, priest, battles = []) {
     const end = Math.max(620, hold + 484), out = { cr: [], ch: [], cl: [], el: [] }, me = {};
     for (const w of who) { const p = START[w] || STAND[spot], g = ROUTE[w][0]; me[w] = { p, was: p, i: 0, face: Math.atan2(g[1] - p[1], g[0] - p[0]), quick: [] }; }
     for (let k = 0; k <= FIRST; k++) out.cr[k] = me.cr.p;
@@ -34,6 +36,7 @@ const CHASE = (() => {
         push[a][0] -= x / n * over * s; push[a][1] -= z / n * over * s; push[b][0] += x / n * over * (1 - s); push[b][1] += z / n * over * (1 - s);
       }
       for (const w of who) { const m = me[w]; m.was = m.p; out[w][k] = m.p = [go[w][0] + push[w][0], go[w][1] + push[w][1]]; }
+      if (battles.includes(k + 1)) for (const w of who) { const m = me[w]; if (out[w][k - 2]) { m.p = out[w][k - 1]; m.was = out[w][k - 2]; } }
       const w5 = REST[2]; if (Math.hypot(me.cl.p[0] - w5[0], me.cl.p[1] - w5[1]) < REACHED) break;       // Clasko is past the cutscene line: nothing left to see
     }
     return out;
