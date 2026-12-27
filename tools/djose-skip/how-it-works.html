@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Djose Skip works – Final Fantasy X Speedrun</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/logo/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/logo/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/logo/apple-touch-icon.png">
+<meta name="description" content="Why the Djose Skip works and why it fails: the timing behind it, matching your Talk and Spin, the Crusader's stops, and the pincer at the Priest.">
+<link rel="stylesheet" href="../../assets/hub.css">
+<script src="../../assets/notes-config.js"></script>
+<script src="../../assets/hub.js"></script>
+<script src="data/attempts.js"></script>
+<style>
+  .prose { max-width: 780px; }
+  .prose h2 { margin: 38px 0 10px; font-size: 1.4rem; }
+  .prose h3 { margin: 24px 0 6px; font-size: 1.1rem; }
+  .prose li { margin: 5px 0; }
+  .scroll { overflow-x: auto; }
+  .prose table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .94rem; }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .prose th { color: var(--muted); font-size: .85rem; }
+  .sum { padding: 14px 16px; margin: 14px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-weight: 700; font-size: 1.1rem; text-align: center; }
+  .note { font-size: .88rem; }
+  .prose figure { margin: 18px 0; }
+  .prose figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .prose iframe { display: block; width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 12px; background: #11132a; }
+  .prose figcaption { margin-top: 6px; color: var(--muted); font-size: .88rem; }
+</style>
+</head>
+<body>
+<div class="page-head"><div class="wrap">
+  <h1>How the Djose Skip works</h1>
+  <p>Why one exact frame decides the skip, what you can control, and why attempts fail. Measured on the PC HD version.</p>
+  <div class="actions">
+    <a class="btn primary" href="../../skips/djose-skip/">Learn the skip: the guide</a>
+    <a class="btn ghost" href="simulator.html">Try the simulator</a>
+    <a class="btn ghost" href="./">The graphics and replay</a>
+  </div>
+</div></div>
+<main class="wrap"><div class="prose">
+
+  <h2>The idea</h2>
+  <p>Talking to the purple Crusader makes him stop and pray. If he prays in the right place, he blocks the chocobo that
+    Lucil rides. While he prays, you cross the trigger line, which brings in the Chocobo Knights: Lucil on the chocobo, with
+    Elma and Clasko on foot. When he finishes and walks on, the chocobo is let go and chases Clasko up the road.</p>
+  <p>If it's let go on the right frame, the chocobo reaches the Priest just behind Clasko. You're standing there
+    talking to the Priest, so the two of them trap you in a <strong>pincer</strong> and carry you over the cutscene trigger. With the
+    Priest's text still open, you can move during the cutscene and run north to the Moonflow.</p>
+
+  <h2>The one number that matters: Hold</h2>
+  <p><strong>Hold</strong> is how long the chocobo is held up, counted in frames from you crossing the trigger to the
+    Crusader walking on. There are about 30 frames in a second. The right Hold depends on where he stops:</p>
+  <ul>
+    <li><strong>132</strong> if he prays on the <strong>X spot</strong></li>
+    <li><strong>136</strong> if he prays on <strong>X-1</strong>, one step before it</li>
+  </ul>
+  <p>One frame either way is a fail. In the logged attempts, the right Hold led to a success
+    <strong><span id="on">315 times out of 449</span></strong>, with most of the rest lost at the Priest. One frame too short or too long
+    worked <strong><span id="off">0 times out of 316</span></strong>.</p>
+  <p>Five things add up to the Hold:</p>
+  <div class="sum">Hold = Pray + Spin + Stay &minus; Talk &minus; Run</div>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>What it is</th><th>Frames</th></tr>
+    <tr><td><strong>Pray</strong></td><td>His prayer. Always the same.</td><td>181</td></tr>
+    <tr><td><strong>Spin</strong></td><td>His turn to face you. The further round he has to turn, the longer it takes.</td><td>About 1 for every 6&deg;, up to 15, or about 30 from exactly behind him</td></tr>
+    <tr><td><strong>Stay</strong></td><td>One extra frame if he was already standing on the spot when you talked, instead of just stepping onto it.</td><td>0 or 1</td></tr>
+    <tr><td><strong>Talk</strong></td><td>From talking to him until you can move again.</td><td>Usually 26 or 27 in Japanese</td></tr>
+    <tr><td><strong>Run</strong></td><td>From moving to crossing the trigger.</td><td>Usually 25 from X, 26 from X-1</td></tr>
+  </table></div>
+  <p>Pray, Spin and Stay make the Hold longer. Talk and Run use it up. Try it: the calculator starts on a success from X-1. Change
+    any of the numbers to see what happens to the Hold, and which other combinations work.</p>
+  <figure><iframe scrolling="no" src="calculator.html" loading="lazy" title="Hold calculator" style="height:800px"></iframe></figure>
+
+  <h2>Matching Talk and Spin</h2>
+  <p>Pray never changes, and Run rarely does if you hold Up straight away. That leaves Talk and Spin, and they have to match.
+    Neither is random. Spin comes only from where you stand, so the same spot always gives the same Spin. Talk is the harder one to repeat, but your turbo speed
+    can make one length much more likely.</p>
+
+  <h3>Talk: when the text closes</h3>
+  <p>The text only closes on a new button press. The game looks at the button once a frame, and needs to see it released
+    before it counts another press, so even perfect turbo gives it a press only every other frame. Whether one lands on the first frame the
+    text can close depends on where your turbo is in its rhythm when you talk. In Japanese, that's the difference between Talk 26 and Talk 27.</p>
+  <p>Most turbos run slightly slower than the game and slip a beat now and then, and how often they slip changes which Talk you
+    get. These are final talks by hand, with the one-line text in Japanese:</p>
+  <div class="scroll"><table>
+    <tr><th>Turbo speed in the game</th><th>Talk you mostly get</th><th>How often</th></tr>
+    <tr><td>About 67 ms a press</td><td>26</td><td>90% (122 of 135)</td></tr>
+    <tr><td>About 68.5 ms a press</td><td>26 or 27</td><td>43% and 56% (of 428)</td></tr>
+    <tr><td>About 70 ms a press</td><td>27</td><td>88% (125 of 142)</td></tr>
+    <tr><td>About 74 ms a press</td><td>26</td><td>89% (40 of 45)</td></tr>
+  </table></div>
+  <p class="muted note">The speed you set isn't always the speed the game gets. Steam's turbo runs slower than its setting: 67 comes out at
+    about 68.5 ms, 68 at about 70, and 72 at about 74. Automated tests at 68.5, 70 and 74 ms gave much the same results.</p>
+  <p><strong>The catch is overstepping.</strong> A turbo that slips more often can also make him walk two or more steps instead of one. In the
+    logged human sessions, that happened after 6% of talks with turbos under 68 ms, 12% at about 70 ms, and 15% above 73.5 ms. Other things
+    differed between those sessions too, so the turbo may not explain all of it.</p>
+
+  <h3>Spin: where you stand</h3>
+  <p>He turns to face you at about 6&deg; a frame, and what counts is the angle between the way he's walking and where you
+    stand. At normal talking distance, 6&deg; is less than one of Tidus's running steps, and right on the line between two values a tiny
+    shift is enough to change it. Stand in the middle of a wedge, the same way each time, and you'll get the same Spin.</p>
+  <figure><a href="maps/spin_x-1.svg"><img src="maps/spin_x-1.svg" width="615" height="520" loading="lazy" alt="The Crusader on X-1 from above, with a fan of numbered wedges showing his Spin for each angle you can stand at"></a>
+    <figcaption><strong>X-1 from above.</strong> The white numbers are his Spin in frames, for each angle you can stand at. The coloured strips
+      show where to stand for each Talk in Japanese: filled if he's just stepped onto the spot ("just arrived"), outlined if he stayed there ("in place").</figcaption></figure>
+  <figure><a href="maps/spin_x.svg"><img src="maps/spin_x.svg" width="615" height="520" loading="lazy" alt="The Crusader on X from above, with the same fan of numbered wedges"></a>
+    <figcaption><strong>X from above.</strong> Here you stand much closer to straight in front of him. The blue line marks where your Run changes from 26 frames to 25.</figcaption></figure>
+
+  <h3>Making them match</h3>
+  <p>A slower Talk isn't a fail by itself: it needs one more frame of Spin to cancel it out. In Japanese:</p>
+  <div class="scroll"><table>
+    <tr><th>Stop</th><th>Talk</th><th>Spin + Stay needed</th><th>Your angle, if he just stepped there</th><th>Your angle, if he stayed there</th></tr>
+    <tr><td>X-1</td><td>26</td><td>7</td><td>42&ndash;48&deg;</td><td>36&ndash;42&deg;</td></tr>
+    <tr><td>X-1</td><td>27</td><td>8</td><td>48&ndash;54&deg;</td><td>42&ndash;48&deg;</td></tr>
+    <tr><td>X</td><td>26</td><td>2</td><td>12&ndash;18&deg;</td><td>about 9&ndash;12&deg;</td></tr>
+    <tr><td>X</td><td>27</td><td>3</td><td>18&ndash;24&deg;</td><td>12&ndash;18&deg;</td></tr>
+  </table></div>
+  <p class="muted note">If he stayed, the extra Stay frame does one frame of the Spin's work, so you stand 6&deg; tighter. The angles
+    are to his left. <a href="maps/x_spot.svg">The X spot map</a> shows them on the road.</p>
+  <p>So pick the Talk your turbo gives most often, and stand for that one.</p>
+  <p>Other languages work the same way with different Talk lengths: mostly 23 or 24 in Chinese, and 28 or 29 in English.
+    A longer Talk needs a wider angle.</p>
+
+  <h2>Getting him onto the spot</h2>
+  <figure><img src="maps/stops.svg" width="560" height="470" loading="lazy" alt="The Crusader's stops in order along his path: X-3, X-2, X-1, X and X+1. X-1 works with a Hold of 136 and X with 132. X+1 is an overstep.">
+    <figcaption>His stops from above. Each one is a single frame of his walk after the last, so they're very close together.</figcaption></figure>
+  <p>You move him along by talking to him again as each prayer ends. Two things can happen:</p>
+  <ul>
+    <li><strong>He steps:</strong> your talk catches him after he starts walking, usually one frame's walk further on. Now and then he goes two.</li>
+    <li><strong>He stays:</strong> your talk catches him before he moves, and he prays on the same spot again.</li>
+  </ul>
+  <p>If he reaches <strong>X+1</strong>, one step past X, before you cross the trigger, the attempt is over. That's an <strong>overstep</strong>.</p>
+  <p>His lines alternate between a short one-line text and a two-line text. The two-line text takes too long to clear, so
+    the final talk has to be a one-line one. You need the right spot <em>and</em> the right line.</p>
+  <p><strong>Why not stop him earlier, on X-2?</strong> We tried every Hold from 129 to 143 there, in 74 runner and
+    automated test attempts, without one success. X and X-1 are the only stops known to work.</p>
+
+  <h2>The chase</h2>
+  <p>The chocobo is about 25% faster than Clasko, so it always catches him. What the Hold changes is <em>where</em> it catches him,
+    and which part of his back it runs into. It then pushes him along to the Priest.</p>
+  <div class="scroll"><table>
+    <tr><th>Hold</th><th>What happens</th><th>Shown as</th></tr>
+    <tr><td>X 131 or less, X-1 135 or less</td><td>The chocobo sets off too early. <strong>Fix:</strong> more Spin, so stand further round to his side.</td><td><strong>Hold too short</strong></td></tr>
+    <tr><td><strong>X 132, X-1 136</strong></td><td>The chocobo settles just behind Clasko and off to one side, leaving room for you between them.</td><td><strong>Success, if you're in place</strong></td></tr>
+    <tr><td>X 133 or more, X-1 137 or more</td><td>The chocobo sets off too late. <strong>Fix:</strong> less Spin, so stand closer to straight in front of him.</td><td><strong>Hold too long</strong></td></tr>
+  </table></div>
+  <p>The same stop and the same Hold give nearly the same chase each time, unless a battle or another character gets in the way.
+    By the time you're running up the road, the timing is already decided. Set your own timing and watch the chase it gives in
+    <a href="simulator.html">the simulator</a>, or watch logged attempts from above in <a href="replay.html">the replay</a>.</p>
+  <figure><iframe scrolling="no" src="w3.html" loading="lazy" title="The race to W3"></iframe>
+    <figcaption><strong>W3</strong> is the point on the road where the two routes meet. Point at a bar to see its details.</figcaption></figure>
+
+  <h2>The pincer</h2>
+  <p>The right Hold still needs you in the right place. Stand on the right-hand side of the road as they run, close to the
+    Priest. There's a narrow strip that works:</p>
+  <ul>
+    <li><strong>Too close to their path:</strong> you slip out between Clasko and the chocobo.</li>
+    <li><strong>Too far out:</strong> the chocobo pushes you away from Clasko.</li>
+  </ul>
+  <p>Which way you face only matters for starting the talk. It makes no difference to the pincer.</p>
+  <p><strong>Watch out for Elma.</strong> She runs past just ahead of Clasko and can shove you off your spot. Waiting further out
+    until she's passed, then running in to talk, avoids that.</p>
+  <p>The road also helps you. While you're carried, you slowly slide round to the front of Clasko and would soon slip off.
+    A small bend in their route comes just in time to tuck you back in for the rest of the way.</p>
+  <figure><a href="maps/priest_screenshot.jpg"><img src="maps/priest_screenshot.jpg" alt="The Priest in the game with a green strip marking where to stand and red areas that fail" loading="lazy"></a>
+    <figcaption>Stand in the green strip. The red areas fail, and the dashed line is how far away you can talk to the Priest from.</figcaption></figure>
+
+  <h2>Encounters</h2>
+  <p>A battle can ruin the timing in two ways:</p>
+  <ul>
+    <li><strong>During his prayer,</strong> it cancels the prayer and lets the chocobo go early.</li>
+    <li><strong>Just after he walks on,</strong> it can disturb the start of the chase. This has only been seen a few times, all within about 8 frames.</li>
+  </ul>
+  <p>A battle later in the run hasn't changed the chase in the logs. You're safest straight after a battle, so get one as
+    close to the X spot as you can before the final talk.</p>
+
+  <h2>Where attempts are lost</h2>
+  <p>From <span id="total">1,181</span> logged practice attempts by runners:</p>
+  <div class="scroll"><table>
+    <tr><th>Result</th><th>Attempts</th><th>Share</th></tr>
+    <tr><td>Wrong Hold</td><td id="n-release">425</td><td id="p-release">36%</td></tr>
+    <tr><td><strong>Success</strong></td><td id="n-success">322</td><td id="p-success">27%</td></tr>
+    <tr><td>Overstep</td><td id="n-overstep">284</td><td id="p-overstep">24%</td></tr>
+    <tr><td>Lost at the Priest</td><td id="n-priest">125</td><td id="p-priest">11%</td></tr>
+    <tr><td>Battle</td><td id="n-battle">12</td><td id="p-battle">1%</td></tr>
+    <tr><td>Other, such as an early reset</td><td id="n-other">13</td><td id="p-other">1%</td></tr>
+  </table></div>
+  <p class="muted note">These are practice sessions, and many were spent testing setups. Most of the attempts that got as far as the
+    Priest were made with encounters turned off, so don't read this as the success rate in a run.
+    <a href="funnel.html">The funnel graphic</a> lets you filter them.</p>
+
+  <h2>What we don't know yet</h2>
+  <ul>
+    <li><strong>Can Talk be the same every time?</strong> The right turbo speed gets about 9 in 10. We don't yet know how to get the rest.</li>
+    <li><strong>Why does he stay more often on some spots?</strong> He's stickiest on X-3, where his path bends. The bend may be only part of it.</li>
+    <li><strong>Does it work on PS2?</strong> Everything here was measured on PC. The talk range is different on PS2, so don't assume these numbers carry over.</li>
+  </ul>
+
+  <p class="muted note">Timings were logged frame by frame during practice on the PC HD version. FINAL FANTASY X &copy; Square Enix.</p>
+</div></main>
+<script>
+  Hub.nav("tools");
+  Hub.footer();
+  addEventListener("message", e => {      // the graphic reports its height, so its frame never scrolls
+    if (!e.data || !e.data.djoseHeight) return;
+    for (const f of document.querySelectorAll("iframe")) if (f.contentWindow === e.source) f.style.height = e.data.djoseHeight + "px";
+  });
+  // Keep the numbers in step with data/attempts.js; the ones written in the page are what shows without it.
+  if (window.DJOSE) {
+    const all = DJOSE.attempts, set = (id, text) => { document.getElementById(id).textContent = text; };
+    const target = { "X": 132, "X-1": 136 };
+    const tally = miss => {
+      const some = all.filter(a => a.release && target[a.spot] && Math.abs(a.release - target[a.spot]) === miss);
+      return `${some.filter(a => a.stage === "success").length} times out of ${some.length}`;
+    };
+    set("on", tally(0));
+    set("off", tally(1));
+    set("total", all.length.toLocaleString("en-GB"));
+    for (const stage of ["release", "success", "overstep", "priest", "battle", "other"]) {
+      const n = all.filter(a => a.stage === stage).length;
+      set("n-" + stage, n);
+      set("p-" + stage, Math.round(100 * n / all.length) + "%");
+    }
+  }
+</script>
+</body>
+</html>

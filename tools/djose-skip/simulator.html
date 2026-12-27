@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip - simulator</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="hold.css">
+<style>
+  .wrap { padding-bottom: 24px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; color: var(--dim); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; }
+  .result { margin: 0 0 14px; }
+  .sliders { margin: 0 0 8px; }
+  canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px 10px 0 0; background: #161936; }
+  .now { min-height: 66px; padding: 10px 14px; background: var(--panel); border-radius: 0 0 10px 10px; }
+  .now b { display: block; } .now span { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .now b { color: var(--tone, var(--ink)); }
+  .transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .transport button, .jump button { min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; }
+  .transport button:hover, .jump button:hover { background: var(--panel); }
+  .transport #play { min-width: 84px; background: #3b4180; font-weight: 700; }
+  .transport .chips button { min-height: 34px; border: 0; border-radius: 0; padding: 6px 10px; }
+  .transport .chips button + button { border-left: 1px solid var(--line); }
+  #scrub { width: 100%; height: 30px; margin: 0; accent-color: var(--choco); }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jump button { font-size: 13px; padding: 4px 10px; color: var(--dim); }
+  .jump button.past { color: var(--ink); border-color: #5a61a8; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; color: var(--dim); font-size: 13px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; background: var(--c); }
+  .side p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+  #runnote { min-height: 2.8em; } #source { min-height: 4.2em; }
+  @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="how-it-works.html">&larr; How the Djose Skip works</a></p>
+  <h1>Djose Skip simulator</h1>
+  <p class="lead">Set your timing and watch the chase it gives.</p>
+  <div class="controls">
+    <span>Crusader on <span class="chips" data-key="spot"><button data-v="X-1">X-1</button><button data-v="X">X</button></span></span>
+    <span>Text <span class="chips" data-key="lang"><button data-v="Japanese">Japanese</button><button data-v="Chinese">Chinese</button><button data-v="English">English</button></span></span>
+  </div>
+  <div class="cols">
+    <div class="main">
+      <canvas id="cv" role="img" aria-label="The road from above, with Tidus, the Crusader, the chocobo, Clasko and Elma moving"></canvas>
+      <div class="now" id="now"><b id="what"></b><span id="count"></span></div>
+      <div class="transport">
+        <button id="play">Play</button>
+        <button id="back" aria-label="One frame back">&minus;1 frame</button><button id="fwd" aria-label="One frame forward">+1 frame</button>
+        <span class="chips" id="speed" role="group" aria-label="Speed"><button data-v="0.25">&frac14;&times;</button><button data-v="0.5">&frac12;&times;</button><button data-v="1">1&times;</button><button data-v="2">2&times;</button></span>
+      </div>
+      <input id="scrub" type="range" step="1" aria-label="Frame">
+      <div class="jump" id="jump"></div>
+      <div class="legend"><span style="--c:var(--tidus)"><i></i>Tidus</span><span style="--c:var(--crus)"><i></i>Crusader</span><span style="--c:var(--choco)"><i></i>Chocobo</span><span style="--c:var(--clasko)"><i></i>Clasko</span><span style="--c:var(--elma)"><i></i>Elma</span><span style="--c:#e7e2c8"><i></i>Priest</span></div>
+    </div>
+    <div class="side">
+      <div class="result" id="result" aria-live="polite"><b id="total"></b><span id="verdict"></span><span class="sum" id="sum"></span></div>
+      <div class="sliders" id="sliders"></div>
+      <p id="runnote"></p>
+      <div id="fixbox"><h2 id="fixtitle" style="font-size:1rem;margin:8px 0 4px"></h2><div class="fixes" id="fixes"></div></div>
+      <h2 style="font-size:1rem;margin:16px 0 4px">Where this chase comes from</h2>
+      <p id="source"></p>
+    </div>
+  </div>
+  <p class="note">The talk and your run to the trigger are drawn from the numbers above. From the trigger on, everyone follows a real logged attempt with the same stop and Hold,
+    because the chase comes out the same nearly every time. Where Tidus goes after the trigger is that attempt's run, so it doesn't show what would happen from another stand at the Priest.
+    Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
+</div>
+<script src="data/chases.js"></script>
+<script src="common.js"></script>
+<script src="hold.js"></script>
+<script>
+const { PRAY, SPOT, holdOf } = HOLD, FPS = 30000 / 1001, SPEED = 1.88, UP = 15.5 * Math.PI / 180, WALK = 25.1;   // Tidus's units a frame; bearings of D-pad Up and of the Crusader's walk
+const COL = { ti: '#3fe0ff', cr: '#c58bff', ch: '#ffd24a', cl: '#4be08a', el: '#ff5b5b', pr: '#e7e2c8' };
+const SIZE = { ti: 4, cr: 3, ch: 11, cl: 3, el: 2.5, pr: 2.5 };                 // collision sizes, in game units
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8 };
+const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], clamp01 = DS.clamp01;
+let sim, t = 0, playing = false, speed = 1;
+
+// ---------- the logged chases: unpack one the first time it's needed
+const cache = {};
+function chase(spot, hold) {
+  const key = spot + hold; if (cache[key]) return cache[key];
+  const c = CHASES.chases[spot][hold], out = { ...c };
+  for (const w of ['ti', 'cr', 'ch', 'cl', 'el']) {
+    const [first, s] = c[w], p = []; let x = 0, z = 0;
+    for (let i = 0; i < s.length; i += 2) { x += s[i]; z += s[i + 1]; p[first + i / 2] = [x / 10, z / 10]; }
+    out[w] = p;
+  }
+  return cache[key] = out;
+}
+
+// ---------- build the whole attempt from the numbers
+function build() {
+  const hold = holdOf(st), logged = Object.keys(CHASES.chases[st.spot]).map(Number).sort((a, b) => a - b);
+  // Holds that were never logged: everything up to the release is the same for every Hold, so show that much
+  const from = logged.includes(hold) ? hold : logged.find(h => h > hold) ?? logged.at(-1), full = from === hold, c = chase(st.spot, from);
+  const cr = CHASES.stops[st.spot], talk = -(st.talk + st.run), ang = st.spin === 1 ? 6 : st.spin === 15 ? 100 : st.spin === 30 ? 180 : st.spin * 6 + 3;
+  // where Tidus stands: touching the Crusader at the angle that gives this Spin, or further out if the Run needs it (talk range is 15)
+  const b = rad(WALK - ang), [[ax, az], [bx, bz]] = CHASES.trig, slope = (bz - az) / (bx - ax);
+  const at = d => [cr[0] + Math.sin(b) * d, cr[1] + Math.cos(b) * d];
+  const reach = p => (az + slope * (p[0] - ax) - p[1]) / (Math.cos(UP) - slope * Math.sin(UP));         // units to the trigger, holding Up
+  const need = d => Math.ceil(reach(at(d)) / SPEED);
+  let d = 7; while (need(d) > st.run && d < 15 && need(d + .25) <= need(d)) d += .25;
+  if (need(d) > st.run) d = 7;
+  const stand = at(d), len = reach(stand), cross = [stand[0] + Math.sin(UP) * len, stand[1] + Math.cos(UP) * len], least = need(d), move = Math.min(least, st.run);
+  const last = full ? c.ch.length - 1 : Math.min(hold, from);
+  let w3 = 0, priest = 0;
+  const [W3x, W3z] = CHASES.waypoints.W3, best = q => { let m = 1e9, k0 = 0; c.cl.forEach((p, k) => { const e = dist(p, q); if (e < m) { m = e; k0 = k; } }); return k0; };
+  if (full) { w3 = best([W3x, W3z]); priest = best(CHASES.priest); }
+  sim = { hold, full, from, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w3, priest, ok: hold === SPOT[st.spot].target };
+}
+
+function where(w, k) {                                                         // position at a whole frame
+  const s = sim, c = s.c;
+  if (w === 'ti') {
+    if (k <= -s.move) return s.stand;
+    if (k <= 0) { const p = mix(s.cross, s.stand, -k / s.move), e = dist(p, s.cr);       // running past him: round, not through
+      return e < 7 && e > 0 ? [s.cr[0] + (p[0] - s.cr[0]) * 7 / e, s.cr[1] + (p[1] - s.cr[1]) * 7 / e] : p; }
+    const p = c.ti[Math.min(k, c.ti.length - 1)], q = c.ti[0], f = Math.max(0, 1 - k / 80);   // ease from where he crossed onto the logged run
+    return [p[0] + (s.cross[0] - q[0]) * f, p[1] + (s.cross[1] - q[1]) * f];
+  }
+  if (w === 'cr') return k <= Math.min(s.hold, s.from) - 1 ? s.cr : c.cr[Math.min(k, c.cr.length - 1)];
+  return k < 0 ? null : c[w][Math.min(k, c[w].length - 1)] || null;
+}
+function pos(w, f) { const k = Math.floor(f), a = where(w, k), b = f > k ? where(w, k + 1) : a; return a && b ? mix(a, b, f - k) : a; }
+function facing(f) {                                                           // the Crusader's bearing, in degrees
+  const s = sim, n = f - s.talk, turn = s.b - WALK;
+  if (f >= Math.min(s.hold, s.from)) { const a = pos('cr', f), b = pos('cr', Math.min(f + 3, s.last)); return dist(a, b) > .5 ? Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI : WALK; }
+  return n < 0 ? WALK : n < PRAY ? WALK + turn * clamp01(n / st.spin) : WALK + turn * (1 - clamp01((n - PRAY) / st.spin));
+}
+
+// ---------- drawing
+const cv = $('cv'), g = cv.getContext('2d');
+function view(f) {                                                             // follow the action: the stop first, then the chase
+  const a = [-86, -14], ch = pos('ch', f), cl = pos('cl', f); if (!ch || !cl || f < sim.hold) return [...a, 112];
+  const k = DS.ease.inOut((f - sim.hold) / 60), m = mix(a, mix(ch, cl, .5), k); return [...m, 112 - 22 * k];
+}
+function map(X, Y, s, small) {
+  const loop = l => { l.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); };
+  g.beginPath(); CHASES.outline.road.forEach(loop); g.fillStyle = '#4d5a47'; g.fill('evenodd'); g.strokeStyle = '#9fb08f'; g.lineWidth = small ? .7 : 1.5; g.stroke();
+  const line = ([a, b], col) => { g.strokeStyle = col; g.lineWidth = small ? 1.5 : 2; g.setLineDash(small ? [] : [7, 5]); g.beginPath(); g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); g.stroke(); g.setLineDash([]); };
+  line(CHASES.trig, '#ff5bd1'); line(CHASES.cut, '#e8d48a');
+}
+function label(text, x, y, col) { g.font = '600 13px Ubuntu, system-ui, sans-serif'; g.lineWidth = 3; g.strokeStyle = '#000000b0'; g.strokeText(text, x, y); g.fillStyle = col; g.fillText(text, x, y); }
+function draw() {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const [cx, cz, span] = view(t), s = Math.min(W, H) / span, X = x => W / 2 + (x - cx) * s, Y = z => H / 2 - (z - cz) * s;
+  map(X, Y, s, false);
+  const [ta, tb] = CHASES.trig, [ca, cb] = CHASES.cut;
+  label('Trigger', X(tb[0]) - 52, Y(tb[1]) - 8, '#ff9be5'); label('Cutscene line', X((ca[0] + cb[0]) / 2) + 6, Y((ca[1] + cb[1]) / 2), '#e8d48a');
+  const w3 = CHASES.waypoints.W3; g.fillStyle = '#d9c98a'; g.fillRect(X(w3[0]) - 4, Y(w3[1]) - 4, 8, 8); label('W3', X(w3[0]) + 9, Y(w3[1]) + 4, '#d9c98a');
+  const dot = (q, w) => { g.beginPath(); g.arc(X(q[0]), Y(q[1]), Math.max(3, SIZE[w] * s), 0, 7); g.fillStyle = COL[w] + (w === 'ch' ? 'cc' : ''); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); };
+  for (const w of ['el', 'cl', 'ch', 'ti']) {                                   // trails: the last 3 seconds
+    g.strokeStyle = COL[w] + '88'; g.lineWidth = 2; g.beginPath(); let on = false;
+    for (let k = Math.max(sim.first, Math.floor(t) - 90); k <= t; k++) { const q = where(w, k); if (!q) continue; on ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); on = true; }
+    const q = pos(w, t); if (on && q) g.lineTo(X(q[0]), Y(q[1])); g.stroke();
+  }
+  dot(CHASES.priest, 'pr'); label('Priest', X(CHASES.priest[0]) + 4 * s, Y(CHASES.priest[1]) + 5 * s, COL.pr);
+  g.fillStyle = '#c58bff88'; g.fillRect(X(sim.cr[0]) - 2, Y(sim.cr[1]) - 2, 4, 4);
+  const cr = pos('cr', t), a = rad(facing(t)); dot(cr, 'cr');
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(cr[0]), Y(cr[1])); g.lineTo(X(cr[0] + Math.sin(a) * 5.5), Y(cr[1] + Math.cos(a) * 5.5)); g.stroke();
+  for (const w of ['el', 'cl', 'ch', 'ti']) { const q = pos(w, t); if (q) dot(q, w); }
+
+  // the whole road, small, in the corner
+  const mw = Math.min(190, W * .3), mh = mw * 1.22, mx = W - mw - 8, my = H - mh - 8, ms = mw / 900;
+  g.save(); g.beginPath(); g.roundRect(mx, my, mw, mh, 7); g.fillStyle = '#11132aee'; g.fill(); g.strokeStyle = '#ffffff33'; g.lineWidth = 1; g.stroke(); g.clip();
+  const MX = x => mx + (x + 220) * ms, MY = z => my + mh - (z + 210) * ms;
+  map(MX, MY, ms, true);
+  for (const w of ['pr', 'cr', 'el', 'cl', 'ch', 'ti']) { const q = w === 'pr' ? CHASES.priest : pos(w, t); if (!q) continue; g.beginPath(); g.arc(MX(q[0]), MY(q[1]), w === 'ch' ? 4 : 2.8, 0, 7); g.fillStyle = COL[w]; g.fill(); }
+  g.restore();
+  status();
+}
+
+function status() {
+  const s = sim, k = Math.floor(t), n = k - s.talk, sec = f => (f / FPS).toFixed(1) + ' s';
+  let what, count, cls = '';
+  if (n < 0) { what = 'About to talk to the Crusader'; count = 'Press Play'; }
+  else if (k < -s.move && n >= st.talk) { what = 'Waiting before you run'; count = `Frame ${n - st.talk} of the Run`; }
+  else if (n < st.talk) { what = 'Talking: the text is open, and he turns to face you'; count = `Talk ${n} of ${st.talk}`; }
+  else if (k < 0) { what = 'Running to the trigger while he prays'; count = `Run ${n - st.talk} of ${st.run}`; }
+  else if (k < s.hold && k < s.last) { what = n >= PRAY ? 'He turns back to the road' : k < 75 ? 'Trigger crossed: the Chocobo Knights set off' : "The chocobo is held up behind him"; count = `Hold ${k} of ${s.hold}`; }
+  else if (!s.full) { what = "Nobody has logged this Hold, so the simulation stops here"; count = HOLD.verdict(st.spot, s.hold); }
+  else if (k < s.w3) { what = 'The chocobo is let go and chases Clasko'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
+  else if (k < s.priest + 12) { what = 'Past W3, on the way to the Priest'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
+  else { cls = HOLD.tone(st.spot, s.hold); what = s.ok ? 'Success: they carry Tidus to the cutscene line' : `Fail: Hold too ${cls}`;
+    const d = Math.abs(s.hold - SPOT[st.spot].target); count = s.ok ? HOLD.verdict(st.spot, s.hold) : `By ${d} frame${d === 1 ? '' : 's'}. ${cls === 'long' ? 'Less Spin makes it shorter: stand closer to straight in front of him' : 'More Spin makes it longer: stand further round to his side'}`; }
+  $('what').textContent = what; $('count').textContent = count; $('now').className = 'now ' + cls;
+  $('scrub').value = k; $('scrub').setAttribute('aria-valuetext', `${k} frames from the trigger: ${what}`);
+  $('jump').querySelectorAll('button').forEach(b => b.classList.toggle('past', +b.dataset.f <= k));
+  $('play').textContent = playing ? 'Pause' : t >= s.last ? 'Replay' : 'Play';
+}
+
+// ---------- inputs
+function refresh() {
+  build(); playing = false; t = sim.first;
+  HOLD.show(st); const { hold, ok, c, full } = sim;
+  $('result').className = 'result ' + HOLD.tone(st.spot, hold); $('total').textContent = `Hold ${hold}`; $('verdict').textContent = HOLD.verdict(st.spot, hold); $('sum').textContent = HOLD.sum(st);
+  $('fixtitle').textContent = ok ? 'This one works' : 'Change one of these to fix it';
+  $('fixes').innerHTML = ok ? '<p>Move any slider by one to see how a single frame changes the chase.</p>' : HOLD.fixes(st).join('') || '<p>No single change is enough.</p>';
+  $('runnote').textContent = sim.least > st.run ? `From that angle, the run takes at least ${sim.least} frames, so this Run isn't possible. It's sped up here.`
+    : sim.d > 7 ? `To run it in ${st.run}, you'd have to stand further from him: about ${Math.round(sim.d)} units, when touching him is 7.`
+    : sim.least < st.run ? `From there, the run takes about ${sim.least} frames, so you'd wait ${st.run - sim.least} first.` : 'Your stand and your Run fit together.';
+  const day = new Date(c.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('source').textContent = !full ? `No logged attempt had a Hold of ${hold} from ${st.spot}. The simulation stops ${sim.last < hold ? 'before' : 'when'} the chocobo is let go.`
+    : `${c.auto ? 'An automated test attempt' : 'A logged attempt'} from ${day}. ` + (c.of === 1 ? 'It\'s the only one logged with this Hold.' : c.n === 1 ? `The ${c.of} logged with this Hold each went a little differently.` : c.n === c.of ? `All ${c.of} logged with this Hold went this way.` : `${c.n.toLocaleString('en-GB')} of the ${c.of.toLocaleString('en-GB')} logged with this Hold went this way.`)
+      + (c.priest ? '' : " Tidus wasn't in the usual place at the Priest in this one.");
+  $('scrub').min = sim.first; $('scrub').max = sim.last;
+  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ['Pray ends', sim.talk + PRAY], ['Chocobo let go', hold], ...(full ? [['W3', sim.w3], ['Priest', sim.priest]] : [])];
+  $('jump').innerHTML = ev.filter(e => e[1] <= sim.last).map(([n, f]) => `<button data-f="${f}">${n}</button>`).join('');
+  draw();
+}
+function set(k, v) { st[k] = v; if (k === 'spot' || k === 'lang') HOLD.start(st); refresh(); }
+function go(f) { playing = false; t = Math.max(sim.first, Math.min(sim.last, f)); draw(); }
+let before = 0;
+function tick(now) {
+  if (!playing) return;
+  t = Math.min(sim.last, t + Math.min(.1, (now - before) / 1000) * FPS * speed); before = now;
+  if (t >= sim.last) playing = false;
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+$('play').onclick = () => { if (playing) { playing = false; draw(); return; } if (t >= sim.last) t = sim.first; playing = true; before = performance.now(); requestAnimationFrame(tick); };
+$('back').onclick = () => go(Math.ceil(t) - 1); $('fwd').onclick = () => go(Math.floor(t) + 1);
+$('scrub').addEventListener('input', e => go(+e.target.value));
+$('jump').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.f); });
+const pace = v => { speed = v; $('speed').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v)); };
+$('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pace(+b.dataset.v); });
+HOLD.sliders($('sliders'), st, set);
+document.querySelectorAll('.chips[data-key]').forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(c.dataset.key, b.dataset.v); }));
+$('fixes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.k, +b.dataset.v); });
+new ResizeObserver(draw).observe(cv);
+pace(1); refresh();
+</script>
+</body>
+</html>

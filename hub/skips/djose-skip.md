@@ -36,4 +36,7 @@ Note you can return to Djose Highroad immediately after the skip if you are in n
 
 ## Going deeper
 
-For how the skip works frame by frame, with a replay of every logged attempt, see [Djose Skip, by the numbers](https://lukeroddis.github.io/FFX-Speedrun/tools/djose-skip/).
+- [How the Djose Skip works](https://lukeroddis.github.io/FFX-Speedrun/tools/djose-skip/how-it-works.html): the timing frame by frame, and where to stand.
+- [Hold calculator](https://lukeroddis.github.io/FFX-Speedrun/tools/djose-skip/calculator.html): put in your timing and see what to change.
+- [Simulator](https://lukeroddis.github.io/FFX-Speedrun/tools/djose-skip/simulator.html): watch the chase your timing gives, from above.
+- [Djose Skip, by the numbers](https://lukeroddis.github.io/FFX-Speedrun/tools/djose-skip/): where attempts are lost, with a replay of selected attempts.

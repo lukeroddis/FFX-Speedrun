@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djose Skip - Hold calculator</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="hold.css">
+<style>
+  .wrap { padding-bottom: 24px; }
+  h1 { font-size: 1.5rem; margin: 0 0 14px; }
+  h2 { font-size: 1rem; margin: 24px 0 4px; }
+  .bar { display: flex; gap: 2px; margin: 0 0 10px; }
+  .bar div { min-width: 0; height: 34px; line-height: 34px; border-radius: 4px; color: #11132a; font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; }
+  .who { margin: 0 0 3px; color: var(--dim); font-size: 13px; }
+
+
+  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; margin-top: 8px; }
+  th { font-size: 12px; font-weight: 500; color: var(--dim); padding: 0; }
+  th.usual { color: var(--ink); font-weight: 700; }
+  td { padding: 0; }
+  td button { display: block; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 4px; background: #1b1e3d; color: #8a8fc0; font: inherit; font-size: 11px; cursor: pointer; }
+  td button.hit { background: var(--ok); color: #11132a; font-weight: 700; }
+  td button.near { background: #3d3350; color: #e2c9d6; }
+  td button.now { box-shadow: 0 0 0 2px #fff; position: relative; }
+  .hint { color: var(--dim); font-size: 13px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="how-it-works.html">&larr; How the Djose Skip works</a></p>
+  <h1>Hold calculator</h1>
+  <div class="controls">
+    <span>Crusader on <span class="chips" data-key="spot"><button data-v="X-1">X-1</button><button data-v="X">X</button></span></span>
+    <span>Text <span class="chips" data-key="lang"><button data-v="Japanese">Japanese</button><button data-v="Chinese">Chinese</button><button data-v="English">English</button></span></span>
+  </div>
+
+  <div class="result" id="result" aria-live="polite"><b id="total"></b><span id="verdict"></span><span class="sum" id="sum"></span></div>
+
+  <p class="who">The Crusader</p><div class="bar" id="bar1"></div>
+  <p class="who">You, then the chocobo</p><div class="bar" id="bar2"></div>
+
+  <div class="sliders" id="sliders"></div>
+
+  <div id="fixbox"><h2 id="fixtitle"></h2><div class="fixes" id="fixes"></div></div>
+
+  <h2>Every combination</h2>
+  <p class="hint" id="gridhint"></p>
+  <table id="grid" aria-label="Which Talk and Spin give the right Hold"></table>
+
+  <p class="note">Hold = Pray 181 + Spin + Stay &minus; Talk &minus; Run, in game frames (about 30 a second). This checks the timing only: you still need to be in the
+    right place at the Priest. A combination can add up and still be hard to get in the game. FINAL FANTASY X &copy; Square Enix.</p>
+</div>
+<script src="common.js"></script>
+<script src="hold.js"></script>
+<script>
+const { PRAY, SPOT, TALKS, SPINS, COL, holdOf, angle } = HOLD;
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8 };
+const $ = id => document.getElementById(id);
+
+function set(k, v) { st[k] = v; if (k === 'spot' || k === 'lang') HOLD.start(st); draw(); }
+
+function draw() {
+  const hold = holdOf(st), { target } = SPOT[st.spot], ok = hold === target, usual = TALKS[st.lang];
+  HOLD.show(st);
+  $('result').className = 'result ' + HOLD.tone(st.spot, hold);
+  $('total').textContent = `Hold ${hold}`;
+  $('verdict').textContent = HOLD.verdict(st.spot, hold);
+  $('sum').textContent = HOLD.sum(st);
+
+  const seg = (n, colour, text) => n > 0 ? `<div style="flex:${n} 1 0;background:${colour}">${text}</div>` : '';
+  $('bar1').innerHTML = seg(PRAY, COL.spin, `Pray ${PRAY}`) + seg(st.spin, '#e6cfff', st.spin > 9 ? st.spin : '') + seg(st.stay, COL.stay, '');
+  $('bar2').innerHTML = seg(st.talk, COL.talk, `Talk ${st.talk}`) + seg(st.run, COL.run, `Run ${st.run}`) + seg(hold, ok ? '#4be08a' : COL.hold, `Hold ${hold}`);
+
+  $('fixtitle').textContent = ok ? 'This one works' : 'Change one of these to fix it';
+  $('fixes').innerHTML = ok ? `<p>If your Talk comes out a frame longer, you need one more frame of Spin. ${st.stay ? 'If he steps instead of staying, you need one more too.' : 'If he stays instead of stepping, you need one less.'}</p>`
+    : HOLD.fixes(st).join('') || '<p>No single change is enough. Pick a green square below.</p>';
+
+  // the grid: Talk down, Spin across, for the stop, Stay and Run chosen above
+  $('gridhint').textContent = `For ${st.spot} with a Run of ${st.run}${st.stay ? ' and a Stay of 1' : ''}. Talk is down the side, Spin along the top. Green gives a Hold of ${target}; other squares show how many frames too long (+) or short (−). Tap one to try it. Spin 30 is only from exactly behind him.`;
+  let html = '<tr><th scope="col">Talk</th>';
+  for (const n of SPINS) html += `<th scope="col" class="${n === st.spin ? 'usual' : ''}" title="Spin ${n}: ${angle(n)}">${n}</th>`;
+  html += '</tr>';
+  for (let t = 22; t <= 30; t++) {
+    html += `<tr><th scope="row" class="${usual.includes(t) ? 'usual' : ''}">${t}</th>`;
+    for (const n of SPINS) {
+      const e = holdOf({ ...st, talk: t, spin: n }) - target, label = e ? (e > 0 ? '+' : '−') + Math.abs(e) : '✓';
+      html += `<td><button data-t="${t}" data-n="${n}" class="${e ? Math.abs(e) === 1 ? 'near' : '' : 'hit'}${t === st.talk && n === st.spin ? ' now' : ''}" aria-label="Talk ${t}, Spin ${n}: ${e ? label + ' frames' : 'works'}">${label}</button></td>`;
+    }
+    html += '</tr>';
+  }
+  $('grid').innerHTML = html;
+}
+
+HOLD.sliders($('sliders'), st, set);
+document.querySelectorAll('.chips').forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(c.dataset.key, b.dataset.v); }));
+$('fixes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.k, +b.dataset.v); });
+$('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.talk = +b.dataset.t; st.spin = +b.dataset.n; draw();
+  $('grid').querySelector('.now').focus({ preventScroll: true }); });
+draw();
+</script>
+</body>
+</html>

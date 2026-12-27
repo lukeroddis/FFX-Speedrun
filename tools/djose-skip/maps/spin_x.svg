@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 520" width="615" height="520" font-family="sans-serif" font-size="11">
+<clipPath id="spXjp"><rect x="0" y="0" width="615" height="520"/></clipPath><g clip-path="url(#spXjp)">
+<rect x="0" y="0" width="615" height="520" fill="#15172e"/>
+<path d="M350.3,405.9 L483.9,120.6 A372.5,372.5 0 0 0 410.3,95.2 L339.0,402.0 A57.5,57.5 0 0 1 350.3,405.9 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M360.6,412.1 L550.6,160.9 A372.5,372.5 0 0 0 483.9,120.6 L350.3,405.9 A57.5,57.5 0 0 1 360.6,412.1 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M339.0,402.0 L410.3,95.2 A372.5,372.5 0 0 0 371.9,88.3 L333.0,400.9 A57.5,57.5 0 0 1 339.0,402.0 Z" fill="#c58bff" fill-opacity="0.09" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M365.2,416.0 L580.4,186.0 A372.5,372.5 0 0 0 550.6,160.9 L360.6,412.1 A57.5,57.5 0 0 1 365.2,416.0 Z" fill="#c58bff" fill-opacity="0.09" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M333.0,400.9 L371.9,88.3 A372.5,372.5 0 0 0 333.0,85.6 L327.0,400.5 A57.5,57.5 0 0 1 333.0,400.9 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M369.4,420.3 L607.5,214.1 A372.5,372.5 0 0 0 580.4,186.0 L365.2,416.0 A57.5,57.5 0 0 1 369.4,420.3 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M327.0,400.5 L333.0,85.6 A372.5,372.5 0 0 0 294.1,86.9 L321.0,400.7 A57.5,57.5 0 0 1 327.0,400.5 Z" fill="#c58bff" fill-opacity="0.09" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M321.0,400.7 L294.1,86.9 A372.5,372.5 0 0 0 255.4,92.2 L315.1,401.5 A57.5,57.5 0 0 1 321.0,400.7 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M315.1,401.5 L255.4,92.2 A372.5,372.5 0 0 0 217.6,101.6 L309.2,403.0 A57.5,57.5 0 0 1 315.1,401.5 Z" fill="#c58bff" fill-opacity="0.09" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M309.2,403.0 L217.6,101.6 A372.5,372.5 0 0 0 180.9,114.9 L303.6,405.0 A57.5,57.5 0 0 1 309.2,403.0 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M303.6,405.0 L180.9,114.9 A372.5,372.5 0 0 0 145.9,131.9 L298.2,407.7 A57.5,57.5 0 0 1 303.6,405.0 Z" fill="#c58bff" fill-opacity="0.09" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M298.2,407.7 L145.9,131.9 A372.5,372.5 0 0 0 112.8,152.5 L293.0,410.8 A57.5,57.5 0 0 1 298.2,407.7 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M293.0,410.8 L112.8,152.5 A372.5,372.5 0 0 0 82.0,176.5 L288.3,414.5 A57.5,57.5 0 0 1 293.0,410.8 Z" fill="#c58bff" fill-opacity="0.09" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<path d="M288.3,414.5 L82.0,176.5 A372.5,372.5 0 0 0 53.9,203.5 L284.0,418.7 A57.5,57.5 0 0 1 288.3,414.5 Z" fill="#c58bff" fill-opacity="0.2" stroke="#c58bff" stroke-opacity=".45" stroke-width="1"/>
+<text x="412.6" y="214.6" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">1</text>
+<text x="462.8" y="238.1" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">1</text>
+<text x="372.4" y="204.1" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="496.6" y="262.3" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="344.9" y="200.7" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">3</text>
+<text x="516.9" y="281.2" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">3</text>
+<text x="317.1" y="200.1" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">4</text>
+<text x="289.5" y="202.5" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">5</text>
+<text x="262.2" y="207.8" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">6</text>
+<text x="235.7" y="215.8" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">7</text>
+<text x="210.2" y="226.6" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">8</text>
+<text x="185.9" y="240.0" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">9</text>
+<text x="163.1" y="255.9" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">10</text>
+<text x="142.2" y="274.1" fill="#fff" font-size="20" font-weight="bold" text-anchor="middle">11</text>
+<text x="381.1" y="343.8" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">0&#176;</text>
+<text x="366.2" y="288.6" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">12&#176;</text>
+<text x="347.9" y="285.4" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">18&#176;</text>
+<text x="329.3" y="284.0" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">24&#176;</text>
+<text x="310.8" y="284.7" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">30&#176;</text>
+<text x="292.4" y="287.2" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">36&#176;</text>
+<text x="274.3" y="291.7" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">42&#176;</text>
+<text x="256.9" y="298.0" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">48&#176;</text>
+<text x="240.1" y="306.1" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">54&#176;</text>
+<text x="224.4" y="315.9" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">60&#176;</text>
+<text x="209.7" y="327.4" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">66&#176;</text>
+<text x="196.3" y="340.2" fill="#cbb8e8" font-size="10" font-weight="normal" text-anchor="middle">72&#176;</text>
+<line x1="325.9" y1="458.0" x2="496.6" y2="93.5" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="504.7" y="112.4" fill="#ddd" font-size="11" font-weight="normal" text-anchor="start">his walking direction</text>
+<line x1="407.7" y1="174.6" x2="429.9" y2="97.7" stroke="#3fe0ff" stroke-width="2"/>
+<text x="406.9" y="157.4" fill="#3fe0ff" font-size="11" font-weight="normal" text-anchor="end">Run 25</text>
+<text x="419.6" y="161.1" fill="#3fe0ff" font-size="11" font-weight="normal" text-anchor="start">Run 26</text>
+<path d="M412.0,87.9 L414.8,75.7 A392.5,392.5 0 0 0 374.4,68.5 L372.9,80.9 A380.0,380.0 0 0 1 412.0,87.9 Z" fill="#ffd76a" fill-opacity="0.9" stroke="#ffd76a" stroke-width="1.3"/>
+<path d="M435.3,79.0 L438.7,66.9 A407.0,407.0 0 0 0 418.1,61.6 L415.3,73.8 A394.5,394.5 0 0 1 435.3,79.0 Z" fill="#ffd76a" fill-opacity="0.15" stroke="#ffd76a" stroke-width="1.3"/>
+<path d="M376.7,50.1 L378.2,37.7 A423.5,423.5 0 0 0 334.0,34.6 L333.8,47.1 A411.0,411.0 0 0 1 376.7,50.1 Z" fill="#ff9ecb" fill-opacity="0.9" stroke="#ff9ecb" stroke-width="1.3"/>
+<path d="M422.3,43.6 L425.1,31.4 A438.0,438.0 0 0 0 380.0,23.3 L378.5,35.8 A425.5,425.5 0 0 1 422.3,43.6 Z" fill="#ff9ecb" fill-opacity="0.15" stroke="#ff9ecb" stroke-width="1.3"/>
+<circle cx="325.9" cy="458.0" r="13" fill="#c58bff" stroke="#000"/><text x="325.9" y="508.0" fill="#e7d4ff" font-size="13" font-weight="bold" text-anchor="middle">Crusader on X</text>
+<line x1="555" y1="490" x2="569.7" y2="437.0" stroke="#fff" stroke-width="2"/><polygon fill="#fff" points="571.3,431.2 572.9,444.1 563.3,441.4"/><text x="551" y="506" fill="#fff" text-anchor="middle">D-pad Up</text>
+<text x="12" y="428" fill="#fff" font-size="12" font-weight="bold">Stand here for Hold 132</text>
+<rect x="12" y="442" width="11" height="11" fill="#ffd76a"/><text x="30" y="452" fill="#ffd76a" font-size="12" font-weight="bold">Talk 26<tspan fill="#ddd" font-weight="normal">  just arrived 12-18&#176;, in place 9-12&#176;</tspan></text>
+<rect x="12" y="466" width="11" height="11" fill="#ff9ecb"/><text x="30" y="476" fill="#ff9ecb" font-size="12" font-weight="bold">Talk 27<tspan fill="#ddd" font-weight="normal">  just arrived 18-24&#176;, in place 12-18&#176;</tspan></text>
+</g>
+<rect x="0" y="0" width="615" height="520" fill="none" stroke="#ffffff55"/>
+</svg>
