@@ -27,8 +27,8 @@
 const { ease, prog, VIDEO } = DS;
 const svg = document.getElementById('svg');
 const SPOTS = {
-  'X-1': { spins: [7, 8, 9], spin: 8, run: 26, cells: { 134: 'chocobo too fast', 135: 'chocobo too fast', 136: 'SUCCESS', 137: 'Clasko too fast', 138: 'Clasko too fast' } },
-  'X':   { spins: [1, 2, 3, 4, 5], spin: 3, run: 25, cells: { 130: 'chocobo too fast', 131: 'chocobo too fast', 132: 'SUCCESS', 133: 'Clasko too fast', 134: 'Clasko too fast', 135: 'Clasko too fast' } },
+  'X-1': { spins: [7, 8, 9], spin: 8, run: 26, cells: { 134: 'too short', 135: 'too short', 136: 'SUCCESS', 137: 'too long', 138: 'too long' } },
+  'X':   { spins: [1, 2, 3, 4, 5], spin: 3, run: 25, cells: { 130: 'too short', 131: 'too short', 132: 'SUCCESS', 133: 'too long', 134: 'too long', 135: 'too long' } },
 };
 const st = { spot: 'X-1', spin: 8, stay: 0, text: 27 };
 let anim = true;          // video and Replay: act 2 he stays (+1, a frame too long), act 3 re-stand 6 deg tighter (Spin 7)
@@ -41,7 +41,7 @@ function verdict(spot, rel) {
   const c = SPOTS[spot].cells[rel];
   if (c) return c;
   const ok = Object.keys(SPOTS[spot].cells).find(k => SPOTS[spot].cells[k] === 'SUCCESS');
-  return rel < +ok ? 'chocobo too fast' : 'Clasko too fast';
+  return rel < +ok ? 'too short' : 'too long';
 }
 
 function draw(t) {
@@ -107,7 +107,7 @@ function draw(t) {
     const fill = good ? '#4be08a' : '#3a2a2e';
     o.push(`<rect x="${x + 3}" y="770" width="${cw - 6}" height="84" rx="6" fill="${fill}" opacity="${good ? 0.9 : 1}" stroke="${cur ? 'var(--ink)' : 'none'}" stroke-width="4"/>
       <text x="${x + cw / 2}" y="810" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--ink)'}" font-size="30" font-weight="700">${k}</text>
-      <text x="${x + cw / 2}" y="838" text-anchor="middle" fill="${good ? '#0d1117' : 'var(--lost)'}" font-size="15">${c === 'SUCCESS' ? 'success' : c.replace(' too fast', ' fast')}</text>`);
+      <text x="${x + cw / 2}" y="838" text-anchor="middle" fill="${good ? '#0d1117' : c === 'too short' ? '#ffd24a' : '#ff8a3d'}" font-size="17">${c === 'SUCCESS' ? 'success' : c}</text>`);
   });
   o.push(`</g>`);
   if (anim && t > 8.2) {

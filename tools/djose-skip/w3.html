@@ -22,12 +22,12 @@ const { ease, prog, esc, VIDEO } = DS;
 const svg = document.getElementById('svg'), tip = document.querySelector('.tip');
 const OUT = {                                                // bottom of each bar first
   success: { col: '#f4f4f6', label: 'success' },
-  priest:  { col: '#9ea3ad', label: 'race right, lost at the Priest' },
-  other:   { col: '#5b5f86', label: 'battle or reset' },
-  choco:   { col: '#ffd24a', label: 'chocobo too fast' },   // character colours: chocobo yellow
-  clasko:  { col: '#4be08a', label: 'Clasko too fast' },    // Clasko green
+  priest:  { col: '#9ea3ad', label: 'Hold right, lost at the Priest' },
+  other:   { col: '#5b5f86', label: 'battle, reset or other' },
+  short:   { col: '#ffd24a', label: 'Hold too short' },
+  long:    { col: '#ff8a3d', label: 'Hold too long' },
 };
-const DETAIL = { 'chocobo too fast': 'choco', 'Clasko too fast': 'clasko' };
+const DETAIL = { 'Hold too short': 'short', 'Hold too long': 'long' };
 const outcome = a => a.stage === 'release' ? DETAIL[a.detail] || 'other' : OUT[a.stage] ? a.stage : 'other';
 const gapText = v => v == null ? 'first' : v.toFixed(1);
 
