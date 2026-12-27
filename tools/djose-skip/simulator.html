@@ -74,7 +74,7 @@
     </div>
     <div class="side standbox">
       <h2>Where you stand at the Priest</h2>
-      <p>Drag Tidus, or tap a spot. Green: they carry you to the cutscene line. The small dots should work too, but nobody has tested them.</p>
+      <p>Drag Tidus, or tap a spot. Green: they carry you to the cutscene line. The small dots should work too: the group on the left has worked once in the game, and the rest are untested.</p>
       <canvas id="pad" tabindex="0" role="img" aria-label="The Priest from above. Drag Tidus to choose where he stands, or use the arrow keys."></canvas>
       <p id="standsays" aria-live="polite"><b></b><span></span></p>
       <button class="plain" id="usual">Back to the usual stand</button>
@@ -155,6 +155,7 @@ function place() {
   Object.assign(s, { ti, meet, win: r.win, at: q });
 }
 const inStrip = ([a, s]) => a >= -5.5 && a <= 11.5 && s > 7.3 && s < 13;              // where stands have been tried in the game
+const onLeft = ([a, s]) => a >= 4 && s < 0 && s > -9;                               // the second spot, on the Priest's left: first carried on 27 December 2026
 function works(c) {                                                             // every stand on a half-unit grid that gets carried over the line
   if (!c.works) { c.works = []; for (let a = -15; a <= 15; a += .5) for (let s = -15; s <= 15; s += .5) { const r = Math.hypot(a, s); if (r >= PINCER.NEAR && r <= PINCER.FAR && c.pincer.run(PINCER.at(CHASES.priest, [a, s]), false).win) c.works.push([a, s]); } }
   return c.works;
@@ -162,9 +163,12 @@ function works(c) {                                                             
 function standSays() {                                                          // [class, headline, detail]
   const s = sim; if (!s.full) return ['', 'No chase to test against', 'Nobody has logged this Hold, so there is nothing to push Tidus.'];
   const [a, side] = st.stand, d = Math.abs(s.hold - SPOT[st.spot].target);
+  if (s.win && s.ok && onLeft(st.stand)) return ['ok', 'This stand should work', "The spot on the Priest's left. It has worked in the game once so far, and it's about half as forgiving as the usual side."];
   if (s.win) return inStrip(st.stand) && s.ok ? ['ok', 'This stand works', 'Clasko and the chocobo push you from both sides and carry you over the line.'] : ['ok', 'It should work, but nobody has tested it', 'The sums say they carry you over the line from here. No logged attempt has stood in this spot with this Hold.'];
   if (!s.ok) return [HOLD.tone(st.spot, s.hold), works(s.c).length ? 'This stand fails' : 'No stand works with this Hold', `The Hold is ${d} frame${d === 1 ? '' : 's'} too ${HOLD.tone(st.spot, s.hold)}. Fix that first: moving at the Priest can't make up for it.`];
   const row = works(s.c).filter(q => q[1] > 0 && Math.abs(q[0] - a) <= .5).map(q => q[1]);
+  const left = onLeft(st.stand) ? works(s.c).filter(q => q[1] < 0 && Math.abs(q[0] - a) <= .5).map(q => q[1]) : [];
+  if (left.length) return ['lost', 'The Hold is right, but not the stand', side >= Math.max(...left) ? 'Just off the small spot on the left. Stand a little further left.' : side <= Math.min(...left) ? 'Just off the small spot on the left. Stand a little closer to the Priest\'s line.' : 'Right on the edge: a small step would change it.'];
   const why = side < 0 || !row.length ? 'You need to be on the right-hand side of the road, beside the Priest or a little past him.'
     : side <= Math.min(...row) ? 'Too close to their path: you slip out between them. Stand further to the right.' : side >= Math.max(...row) ? 'Too far out: the chocobo pushes you away from Clasko. Stand closer to the road.' : 'Right on the edge: a small step would change it.';
   return ['lost', 'The Hold is right, but not the stand', why];
