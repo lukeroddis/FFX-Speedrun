@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts/ubuntu.css">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Djose Skip - simulator</title>
 <link rel="stylesheet" href="common.css">
@@ -91,7 +92,7 @@
     because the chase comes out the same nearly every time. If nobody has logged that Hold, the chase is worked out from the rules instead. For 64 of the 66 logged pairs of stop and Hold,
     the same rules keep everyone within 0.3 units of where they really were until just before the Priest; the other two are a frame out. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,989 logged attempts,
     by runners and automated, it gave the right result in 1,981. With Elma pushing first, it was right in 357 of 365, nearly all of them automated tests from X-1. The misses were at the edges of the areas. It assumes you're in place, with the Priest's text open, before they reach you.
-    What an encounter does was checked against 50 logged attempts with one after the release: the gap between Clasko and the chocobo came out exactly right in 44, and one frame out in 4 more.
+    What an encounter does was checked against 125 logged attempts with one after the release, by runners and automated: the gap between Clasko and the chocobo came out exactly right in 115.
     Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
 <script src="data/chases.js"></script>
@@ -347,7 +348,7 @@ function report(k, was) {                                                       
   const at = `Encounter ${k} frames after the trigger. `, c = passes(s.c.cl), h = passes(s.c.ch), gap = c && h ? h - c : null, good = passes(s.plain.ch) - passes(s.plain.cl);
   if (s.cut && k === st.enc[0]) return encSays('bad', 'Skip ruined: it ended his prayer', at + `The Crusader lets the chocobo go straight away, about ${s.set - s.hold} frames too early.`);
   if (!was) return encSays('lost', 'The skip had already failed', at + (st.enc.length > 1 ? 'An earlier encounter had ruined it.' : 'The Hold was wrong before it.'));
-  if (!works()) return encSays('bad', k === s.hold ? 'Skip ruined: he was just letting the chocobo go' : name === 'W3' ? 'Skip ruined: they were turning at W3' : `Skip ruined: the chocobo was turning at ${name}`, at + (k === s.hold ? '' : `After the battle ${name === 'W3' ? 'they turn a little too early and cut' : 'it turns a little too early and cuts'} the corner. `) + `The chocobo passes the Priest ${gap === null ? 'at the wrong time' : gap < 0 ? `${-gap} frame${gap === -1 ? '' : 's'} before Clasko` : gap === 0 ? 'level with Clasko' : `${gap} frame${gap === 1 ? '' : 's'} after Clasko`}; it should be ${good} after, and they're a little off their usual line.` + (name === 'W2' ? ' (From the simulation only: nobody has logged one here.)' : ''));
+  if (!works()) return encSays('bad', name === 'W3' ? 'Skip ruined: they were turning at W3' : `Skip ruined: the chocobo was turning at ${name}`, at + `After the battle ${name === 'W3' ? 'they turn a little too early and cut' : 'it turns a little too early and cuts'} the corner. ` + `The chocobo passes the Priest ${gap === null ? 'at the wrong time' : gap < 0 ? `${-gap} frame${gap === -1 ? '' : 's'} before Clasko` : gap === 0 ? 'level with Clasko' : `${gap} frame${gap === 1 ? '' : 's'} after Clasko`}; it should be ${good} after, and they're a little off their usual line.` + (name === 'W2' ? ' (This is the simulation. In the few automated attempts with a battle here, the chocobo was only 0 or 1 frame off, so it may do less harm.)' : ''));
   encSays('ok', 'Not ruined', at + 'It doesn\'t change the pincer. Tidus stops for a moment, so he reaches the Priest a little later.' + (s.win ? '' : ' But where you stand at the Priest fails.'));
 }
 function noEnc() { fight = null; st.enc = []; }
