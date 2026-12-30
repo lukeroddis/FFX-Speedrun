@@ -1613,6 +1613,6 @@
 <text x="20" y="1350.0" fill="#ddd">White numbers = Spin: frames he turns. 6&#176; off his walking direction = 1 frame, rounded down, at least 1 (so everything under 12&#176; is 1). His Spin is the same left or right; the strips are for the left side, where the runs are logged.</text>
 <text x="20" y="1366.0" fill="#ddd">Coloured strips = where Tidus must stand for each Talk. Filled: he has just arrived at the stop. Outlined: you talk to him again in place (Stay adds 1 frame, so stand 1 wedge tighter).</text>
 <text x="20" y="1382.0" fill="#ddd">Dots = logged final talks (round: just arrived, diamond: in place), coloured by what happened. The angle is right only for its own Talk, so colours mix inside a wedge.</text>
-<text x="20" y="1398.0" fill="#ddd">Hold = Pray 181 + Spin + Stay - Talk - Run.</text>
+<text x="20" y="1398.0" fill="#ddd">Hold = Pray 181 + Spin + Stay - Talk - Run - Pause.</text>
 <text x="20" y="1414.0" fill="#ddd">Road outline traced from the game's map (simplified); red = the area walled off after the cutscene.  North up; grid 10 u (overview), 2 u (zoom).</text>
 </svg>

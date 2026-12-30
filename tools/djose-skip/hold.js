@@ -1,21 +1,22 @@
-// The Hold equation, its usual values and the four sliders: shared by the calculator and the simulator.
+// The Hold equation, its usual values and the five sliders: shared by the calculator and the simulator.
 if (window.self !== window.top) document.documentElement.classList.add('framed');
 const HOLD = (() => {
   const PRAY = 181;
   const SPOT = { 'X-1': { target: 136, run: 26, least: 22 }, 'X': { target: 132, run: 25, least: 21 } };   // least: Run from the edge of talk range, worked out
   const TALKS = { Japanese: [26, 27], Chinese: [23, 24], English: [28, 29] };      // the usual ones
   const SPINS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 30];           // 30: only from exactly behind him; nothing between
-  const RANGE = { talk: [22, 32], run: [21, 55], spin: [1, 16], stay: [0, 1] };    // the Spin slider counts along SPINS
-  const COL = { talk: '#3fe0ff', run: '#9defff', spin: '#c58bff', stay: '#ff9a3c', hold: '#ffd24a' };
-  const KEYS = ['talk', 'run', 'spin', 'stay'];          // what you put in; Hold is what comes out
+  const RANGE = { talk: [22, 32], run: [21, 55], spin: [1, 16], stay: [0, 1], pause: [0, 12] };    // the Spin slider counts along SPINS
+  const COL = { talk: '#3fe0ff', run: '#9defff', spin: '#c58bff', stay: '#ff9a3c', pause: '#ffffff', hold: '#ffd24a' };
+  const KEYS = ['talk', 'run', 'spin', 'stay', 'pause'];         // what you put in; Hold is what comes out
   const $ = id => document.getElementById(id);
   const cap = k => k[0].toUpperCase() + k.slice(1);
 
   const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
-  const holdOf = s => PRAY + s.spin + s.stay - s.talk - s.run;
+  const holdOf = s => PRAY + s.spin + s.stay - s.talk - s.run - s.pause;       // each pause during the Hold: Clasko walks a frame less
   const angle = n => n === 1 ? 'less than 12°' : n === 30 ? 'exactly behind him' : n === 15 ? '90° or more' : `${n * 6}-${n * 6 + 6}°`;
   const frames = n => `${n} frame${n === 1 ? '' : 's'}`;
-  const sum = s => `${PRAY} + ${s.spin} + ${s.stay} − ${s.talk} − ${s.run} = ${holdOf(s)}`;
+  const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+  const sum = s => `${PRAY} + ${s.spin} + ${s.stay} − ${s.talk} − ${s.run} − ${s.pause} =\u00a0${holdOf(s)}`;
 
   function verdict(spot, hold) {
     const d = hold - SPOT[spot].target;
@@ -25,7 +26,7 @@ const HOLD = (() => {
 
   // a new stop or language starts from a combination that works
   function start(s) {
-    s.talk = TALKS[s.lang].at(-1); s.run = SPOT[s.spot].run; s.stay = 0;
+    s.talk = TALKS[s.lang].at(-1); s.run = SPOT[s.spot].run; s.stay = s.pause = 0;
     const need = () => SPOT[s.spot].target - PRAY + s.talk + s.run;
     if (need() < 1) s.run++;                                 // Chinese on X: nearly straight in front of him, where Run is 26
     s.spin = need();
@@ -34,9 +35,9 @@ const HOLD = (() => {
   // the changes that would put it right, each on its own
   function fixes(s) {
     const d = holdOf(s) - SPOT[s.spot].target, out = [];
-    if (d) for (const [k, v] of [['spin', s.spin - d], ['talk', s.talk + d], ['run', s.run + d], ['stay', s.stay - d]]) {
+    if (d) for (const [k, v] of [['pause', s.pause + d], ['spin', s.spin - d], ['talk', s.talk + d], ['run', s.run + d], ['stay', s.stay - d]]) {
       if (k === 'spin' ? !SPINS.includes(v) : v !== clamp(v, RANGE[k])) continue;
-      out.push(`<button data-k="${k}" data-v="${v}"><b>${cap(k)} ${v}</b>${k === 'spin' ? v === 30 ? ': stand exactly behind him' : `: stand ${angle(v)} round` : ''}</button>`);
+      out.push(`<button data-k="${k}" data-v="${v}"><b>${cap(k)} ${v}</b>${k === 'spin' ? v === 30 ? ': stand exactly behind him' : `: stand ${angle(v)} round` : k === 'pause' ? v ? `: pause ${times(v)} during the Hold` : ': don\'t pause' : ''}</button>`);
     }
     return out;
   }
@@ -65,6 +66,7 @@ const HOLD = (() => {
       : s.spot === 'X' ? 'Usually 25, or 26 if you stand almost straight in front of him' : 'Usually 26. Shorter from further ahead, longer from behind';
     $('spin-h').textContent = s.spin === 30 ? 'Stand exactly behind him, within about 1°. 29 or 30 when tested' : `Stand ${angle(s.spin)} round from the way he's walking`;
     $('stay-h').textContent = s.stay ? 'He was already on the spot when you talked to him' : 'He just stepped onto the spot. 1 if he was already there';
+    $('pause-h').textContent = s.pause ? `You pause the game ${times(s.pause)} between the trigger and the release` : 'Each time you pause the game during the Hold takes a frame off it';
   }
-  return { PRAY, SPOT, TALKS, SPINS, COL, holdOf, angle, sum, verdict, tone, start, fixes, sliders, show };
+  return { PRAY, SPOT, TALKS, SPINS, COL, holdOf, angle, times, sum, verdict, tone, start, fixes, sliders, show };
 })();

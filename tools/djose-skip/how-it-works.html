@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/logo/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/logo/icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/logo/apple-touch-icon.png">
-<meta name="description" content="Why the Djose Skip works and why it fails: the timing behind it, matching your Talk and Spin, the Crusader's stops, and the pincer at the Priest.">
+<meta name="description" content="Why the Djose Skip works and why it fails: the timing behind it, matching your Talk and Spin, pausing to shorten the Hold, the Crusader's stops, and the pincer at the Priest.">
 <link rel="stylesheet" href="../../assets/hub.css">
 <script src="../../assets/notes-config.js"></script>
 <script src="../../assets/hub.js"></script>
@@ -59,8 +59,8 @@
   <p>One frame either way is a fail. In the logged attempts, the right Hold led to a success
     <strong><span id="on">315 times out of 449</span></strong>, with most of the rest lost at the Priest. One frame too short or too long
     worked <strong><span id="off">0 times out of 316</span></strong>.</p>
-  <p>Five things add up to the Hold:</p>
-  <div class="sum">Hold = Pray + Spin + Stay &minus; Talk &minus; Run</div>
+  <p>Six things add up to the Hold:</p>
+  <div class="sum">Hold = Pray + Spin + Stay &minus; Talk &minus; Run &minus; Pause</div>
   <div class="scroll"><table>
     <tr><th>Part</th><th>What it is</th><th>Frames</th></tr>
     <tr><td><strong>Pray</strong></td><td>His prayer. Always the same.</td><td>181</td></tr>
@@ -68,8 +68,9 @@
     <tr><td><strong>Stay</strong></td><td>One extra frame if he was already standing on the spot when you talked, instead of just stepping onto it.</td><td>0 or 1</td></tr>
     <tr><td><strong>Talk</strong></td><td>From talking to him until you can move again.</td><td>Usually 26 or 27 in Japanese</td></tr>
     <tr><td><strong>Run</strong></td><td>From moving to crossing the trigger.</td><td>Usually 25 from X, 26 from X-1</td></tr>
+    <tr><td><strong>Pause</strong></td><td>Each time you pause the game after crossing the trigger, before he walks on. <a href="#pause">See below.</a></td><td>1 for each pause</td></tr>
   </table></div>
-  <p>Pray, Spin and Stay make the Hold longer. Talk and Run use it up. Try it: the calculator starts on a success from X-1. Change
+  <p>Pray, Spin and Stay make the Hold longer. Talk, Run and Pause use it up. Try it: the calculator starts on a success from X-1. Change
     any of the numbers to see what happens to the Hold, and which other combinations work.</p>
   <figure><iframe scrolling="no" src="calculator.html" loading="lazy" title="Hold calculator" style="height:800px"></iframe></figure>
 
@@ -122,6 +123,37 @@
   <p>Other languages work the same way with different Talk lengths: mostly 23 or 24 in Chinese, and 28 or 29 in English.
     A longer Talk needs a wider angle.</p>
 
+  <h2 id="pause" style="scroll-margin-top:80px">Pausing: a fix for a Hold that's too long</h2>
+  <p>Pausing the game during the Hold makes it <strong>one frame shorter each time</strong>. As a pause starts, there's one frame where
+    the Crusader's prayer counts on but nobody walks. Clasko gets one frame less of a head start, just as if the Hold were a frame shorter.</p>
+  <ul>
+    <li><strong>When:</strong> after you cross the trigger and before the Crusader walks on, about 4 seconds. The exact moment doesn't matter, and
+      neither does how long you pause for.</li>
+    <li><strong>How many:</strong> one pause for each frame your Hold is too long.</li>
+    <li><strong>Only the normal pause counts.</strong> The triangle menu and the Escape menu change nothing.</li>
+    <li><strong>Pausing after he walks on</strong> changes nothing either.</li>
+    <li><strong>It only works one way.</strong> If your Hold is too short, a pause makes it worse.</li>
+  </ul>
+  <p>You still need exactly the right Hold, so you have to know how long yours will be. These are the pauses you need with the usual Run, which is
+    26 frames for all of these except Japanese on X, where it's 25:</p>
+  <div class="scroll"><table>
+    <tr><th>Text</th><th>Stop</th><th>Talk</th><th>Pauses</th></tr>
+    <tr><td>Japanese</td><td>X</td><td>26</td><td>Spin + Stay &minus; 2</td></tr>
+    <tr><td>Japanese</td><td>X</td><td>27</td><td>Spin + Stay &minus; 3</td></tr>
+    <tr><td>Japanese</td><td>X-1</td><td>26</td><td>Spin + Stay &minus; 7</td></tr>
+    <tr><td>Japanese</td><td>X-1</td><td>27</td><td>Spin + Stay &minus; 8</td></tr>
+    <tr><td>Chinese</td><td>X</td><td>23</td><td>Spin + Stay</td></tr>
+    <tr><td>Chinese</td><td>X</td><td>24</td><td>Spin + Stay &minus; 1</td></tr>
+    <tr><td>Chinese</td><td>X-1</td><td>23</td><td>Spin + Stay &minus; 4</td></tr>
+    <tr><td>Chinese</td><td>X-1</td><td>24</td><td>Spin + Stay &minus; 5</td></tr>
+  </table></div>
+  <p class="muted note">If the answer is below 0, the Hold is too short, and pausing can't fix it.</p>
+  <p><strong>It helps most in Chinese.</strong> The text clears quickly, so the Hold often comes out too long. With Talk 23 on X, even the
+    shortest Spin is a frame too long. One pause fixes that, or two if he stayed on the spot.</p>
+  <p class="muted"><strong>How sure are we?</strong> Tested on PC in 13 attempts, with 1 to 7 pauses during the Hold. Each one raced
+    exactly like the shorter Hold, and two of them were successes. Nobody has got the right Hold with two or more pauses yet.
+    Not tested on other versions of the game.</p>
+
   <h2>Getting him onto the spot</h2>
   <figure><img src="maps/stops.svg" width="560" height="470" loading="lazy" alt="The Crusader's stops in order along his path: X-3, X-2, X-1, X and X+1. X-1 works with a Hold of 136 and X with 132. X+1 is an overstep.">
     <figcaption>His stops from above. Each one is a single frame of his walk after the last, so they're very close together.</figcaption></figure>
@@ -134,7 +166,7 @@
   <p>His lines alternate between a short one-line text and a two-line text. The two-line text takes too long to clear, so
     the final talk has to be a one-line one. You need the right spot <em>and</em> the right line.</p>
   <p><strong>Why not stop him earlier, on X-2?</strong> We tried every Hold from 129 to 143 there, in 74 runner and
-    automated test attempts, without one success. X and X-1 are the only stops known to work.</p>
+    automated test attempts, without one success. Pausing doesn't help: it only gives you a shorter Hold. X and X-1 are the only stops known to work.</p>
 
   <h2>The chase</h2>
   <p>The chocobo is about 25% faster than Clasko, so it always catches him. What the Hold changes is <em>where</em> it catches him,
@@ -143,7 +175,7 @@
     <tr><th>Hold</th><th>What happens</th><th>Shown as</th></tr>
     <tr><td>X 131 or less, X-1 135 or less</td><td>The chocobo sets off too early. <strong>Fix:</strong> more Spin, so stand further round to his side.</td><td><strong>Hold too short</strong></td></tr>
     <tr><td><strong>X 132, X-1 136</strong></td><td>The chocobo settles just behind Clasko and off to one side, leaving room for you between them.</td><td><strong>Success, if you're in place</strong></td></tr>
-    <tr><td>X 133 or more, X-1 137 or more</td><td>The chocobo sets off too late. <strong>Fix:</strong> less Spin, so stand closer to straight in front of him.</td><td><strong>Hold too long</strong></td></tr>
+    <tr><td>X 133 or more, X-1 137 or more</td><td>The chocobo sets off too late. <strong>Fix:</strong> less Spin, so stand closer to straight in front of him, or <a href="#pause">pause</a> once for each extra frame.</td><td><strong>Hold too long</strong></td></tr>
   </table></div>
   <p>The same stop and the same Hold give nearly the same chase each time, unless a battle or another character gets in the way.
     By the time you're running up the road, the timing is already decided. Set your own timing and watch the chase it gives in

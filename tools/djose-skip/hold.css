@@ -8,10 +8,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .ok { --tone: #4be08a; } .short { --tone: #ffd24a; } .long { --tone: #ff8a3d; } .lost { --tone: #b9bdd8; }      /* the right Hold, too short, too long, lost at the Priest */
 .result b { font-size: 1.7rem; color: var(--tone); }
 .result #verdict { grid-column: 1 / -1; grid-row: 2; }
-.result .sum { color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+.result .sum { color: var(--dim); font-size: .86em; text-align: right; font-variant-numeric: tabular-nums; }
 
 .sliders { display: grid; gap: 6px; margin: 16px 0; }
-.row { display: grid; grid-template-columns: 52px 40px 1fr 40px 34px; grid-template-areas: "name less range more value" ". hint hint hint hint"; gap: 0 8px; align-items: center; }
+.row { display: grid; grid-template-columns: 54px 40px 1fr 40px 34px; grid-template-areas: "name less range more value" ". hint hint hint hint"; gap: 0 8px; align-items: center; }
 .row label { grid-area: name; font-weight: 700; }
 .row .less { grid-area: less; } .row .more { grid-area: more; }
 .row input { grid-area: range; width: 100%; height: 30px; margin: 0; accent-color: var(--c); }

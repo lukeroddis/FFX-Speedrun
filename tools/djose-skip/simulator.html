@@ -92,6 +92,7 @@
     because the chase comes out the same nearly every time. If nobody has logged that Hold, the chase is worked out from the rules instead. For 64 of the 66 logged pairs of stop and Hold,
     the same rules keep everyone within 0.3 units of where they really were until just before the Priest; the other two are a frame out. What happens to Tidus at the Priest is worked out from how far each character pushes him. Tested on 1,989 logged attempts,
     by runners and automated, it gave the right result in 1,981. With Elma pushing first, it was right in 357 of 365, nearly all of them automated tests from X-1. The misses were at the edges of the areas. It assumes you're in place, with the Priest's text open, before they reach you.
+    Pauses are spread evenly over the Hold here. It doesn't matter when you pause, only how many times.
     What an encounter does was checked against 125 logged attempts with one after the release, by runners and automated: the gap between Clasko and the chocobo came out exactly right in 115.
     Road outline traced from the game's map. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
@@ -105,7 +106,7 @@ const { PRAY, SPOT, holdOf } = HOLD, FPS = 30000 / 1001, SPEED = 1.88, UP = 15.5
 const COL = { ti: '#3fe0ff', cr: '#c58bff', ch: '#ffd24a', cl: '#4be08a', el: '#ff5b5b', pr: '#e7e2c8' };
 const SIZE = { ti: 4, cr: 3, ch: 11, cl: 3, el: 2.5, pr: 2.5 };                 // collision sizes, in game units
 const USUAL = [9, 9.5];                                                        // the middle of the area that works any time: units past the Priest, and to the right
-const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, stand: USUAL, early: false, enc: [] };
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, pause: 0, stand: USUAL, early: false, enc: [] };
 const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], clamp01 = DS.clamp01;
 let sim, t = 0, playing = false, speed = 1, fight = null;                         // fight: the countdown while an encounter is on
@@ -155,8 +156,9 @@ function build() {
   if (need(d) > st.run) d = 7;
   const stand = at(d), len = reach(stand), cross = [stand[0] + Math.sin(UP) * len, stand[1] + Math.cos(UP) * len], least = need(d), move = Math.min(least, st.run);
   const last = c.ch.length - 1;
+  const pauses = Array.from({ length: st.pause }, (_, i) => Math.round(set * (i + 1) / (st.pause + 1))).filter(k => k < hold);     // spread over the Hold: when doesn't matter
   const [W3x, W3z] = CHASES.waypoints.W3, best = (q, w = 'cl', from = 0) => { let m = 1e9, k0 = 0; c[w].forEach((p, k) => { if (k < from) return; const e = dist(p, q); if (e < m) { m = e; k0 = k; } }); return k0; };
-  sim = { cut, set, plain: enc.length ? chaseWith(st.spot, set, []) : null, hold, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w1: best(CHASES.waypoints.W1, 'ch', hold), w2: best(CHASES.waypoints.W2, 'ch', hold), w3: best([W3x, W3z]), priest: best(CHASES.priest), ok: !cut && hold === SPOT[st.spot].target };
+  sim = { pauses, cut, set, plain: enc.length ? chaseWith(st.spot, set, []) : null, hold, c, cr, talk, b: WALK - ang, stand, cross, move, least, d, first: talk - 15, last, w1: best(CHASES.waypoints.W1, 'ch', hold), w2: best(CHASES.waypoints.W2, 'ch', hold), w3: best([W3x, W3z]), priest: best(CHASES.priest), ok: !cut && hold === SPOT[st.spot].target };
   place();
 }
 
@@ -231,8 +233,9 @@ function where(w, k) {                                                         /
   return k < 0 ? null : c[w][Math.min(k, c[w].length - 1)] || null;
 }
 function pos(w, f) { const k = Math.floor(f), a = where(w, k), b = f > k ? where(w, k + 1) : a; return a && b ? mix(a, b, f - k) : a; }
+const prayed = f => f - sim.talk + sim.pauses.filter(k => k <= f).length;       // frames of his script: it goes on for a frame as each pause starts, when nobody walks
 function facing(f) {                                                           // the Crusader's bearing, in degrees
-  const s = sim, n = f - s.talk, turn = s.b - WALK;
+  const s = sim, n = prayed(f), turn = s.b - WALK;
   if (f >= s.hold) { const a = pos('cr', f), b = pos('cr', Math.min(f + 3, s.last)); return dist(a, b) > .5 ? Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI : WALK; }
   return n < 0 ? WALK : n < PRAY ? WALK + turn * clamp01(n / st.spin) : WALK + turn * (1 - clamp01((n - PRAY) / st.spin));
 }
@@ -303,25 +306,25 @@ function countdown(W, H) {
 }
 
 function status() {
-  const s = sim, k = Math.floor(t), n = k - s.talk, sec = f => (f / FPS).toFixed(1) + ' s';
+  const s = sim, k = Math.floor(t), n = prayed(k), sec = f => (f / FPS).toFixed(1) + ' s';
   let what, count, cls = '';
   if (fight) { what = 'In a battle'; count = `Encounter ${k} frames after the trigger`; }
   else if (n < 0) { what = 'About to talk to the Crusader'; count = 'Press Play'; }
   else if (k < -s.move && n >= st.talk) { what = 'Waiting before you run'; count = `Frame ${n - st.talk} of the Run`; }
   else if (n < st.talk) { what = 'Talking: the text is open, and he turns to face you'; count = `Talk ${n} of ${st.talk}`; }
   else if (k < 0) { what = 'Running to the trigger while he prays'; count = `Run ${n - st.talk} of ${st.run}`; }
-  else if (k < s.hold && k < s.last) { what = n >= PRAY ? 'He turns back to the road' : k < 75 ? 'Trigger crossed: the Chocobo Knights set off' : "The chocobo is held up behind him"; count = `Hold ${k} of ${s.hold}`; }
+  else if (k < s.hold && k < s.last) { what = n >= PRAY ? 'He turns back to the road' : k < 75 ? 'Trigger crossed: the Chocobo Knights set off' : "The chocobo is held up behind him"; count = `Hold ${k} of ${s.hold}` + (s.pauses.length ? `, paused ${s.pauses.filter(p => p <= k).length} of ${s.pauses.length}` : ''); }
   else if (k < s.w3) { what = 'The chocobo is let go and chases Clasko'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (k < s.priest + 12) { what = 'Past W3, on the way to the Priest'; count = `${k - s.hold} frames (${sec(k - s.hold)}) after the release`; }
   else if (s.cut && !s.win) { cls = 'short'; what = 'Fail: the encounter ended his prayer'; count = `The chocobo was let go after ${s.hold} frames instead of ${s.set}`; }
   else if (s.ok && !s.win) { const [c, a, b] = standSays(); cls = c; what = 'Fail: ' + a[0].toLowerCase() + a.slice(1); count = b; }
   else { cls = s.win ? 'ok' : HOLD.tone(st.spot, s.hold); what = s.win ? 'Success: they carry Tidus to the cutscene line' : `Fail: Hold too ${cls}`;
-    const d = Math.abs(s.hold - SPOT[st.spot].target); count = s.ok ? HOLD.verdict(st.spot, s.hold) : `By ${d} frame${d === 1 ? '' : 's'}. ${cls === 'long' ? 'Less Spin makes it shorter: stand closer to straight in front of him' : 'More Spin makes it longer: stand further round to his side'}`; }
+    const d = Math.abs(s.hold - SPOT[st.spot].target); count = s.ok ? HOLD.verdict(st.spot, s.hold) : `By ${d} frame${d === 1 ? '' : 's'}. ${cls === 'long' ? (st.pause + d <= 12 ? `Pause ${d === 1 ? 'once more' : `${d} more times`} during the Hold, or stand` : 'Stand') + ' closer to straight in front of him for less Spin' : 'More Spin makes it longer: stand further round to his side'}`; }
   $('what').textContent = what; $('count').textContent = count; $('now').className = 'now ' + cls;
   $('scrub').value = k; $('scrub').setAttribute('aria-valuetext', `${k} frames from the trigger: ${what}`);
   $('jump').querySelectorAll('button').forEach(b => b.classList.toggle('past', +b.dataset.f <= k));
   const no = noFight(k); $('enc').disabled = !!no || !!fight; if (!st.enc.length) encSays('', fight ? 'Encounter!' : 'What if you get an encounter?', fight ? 'Press Skip to jump past the battle.' : no || 'Press Encounter to see what a battle at this moment does to the chase.');
-  $('play').textContent = fight ? 'Skip' : playing ? 'Pause' : t >= s.last ? 'Replay' : 'Play';
+  $('play').textContent = fight ? 'Skip' : playing ? 'Stop' : t >= s.last ? 'Replay' : 'Play';
 }
 
 // ---------- encounters
@@ -354,9 +357,10 @@ function report(k, was) {                                                       
 function noEnc() { fight = null; st.enc = []; }
 
 // ---------- inputs
+const prayEnds = () => { let k = sim.talk; while (prayed(k) < PRAY) k++; return k; };
 function marks() {                                                               // the timeline and its jumps
   $('scrub').min = sim.first; $('scrub').max = sim.last; $('encoff').disabled = !st.enc.length;
-  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ...(sim.cut ? [] : [['Pray ends', sim.talk + PRAY]]), ['Chocobo let go', sim.hold], ['W1', sim.w1], ['W2', sim.w2], ['W3', sim.w3], ['Priest', sim.priest], ...st.enc.map(k => ['Encounter', k])].sort((a, b) => a[1] - b[1]);
+  const ev = [['Talk', sim.talk], ['Run', sim.talk + st.talk], ['Trigger', 0], ...(sim.cut ? [] : [['Pray ends', prayEnds()]]), ['Chocobo let go', sim.hold], ['W1', sim.w1], ['W2', sim.w2], ['W3', sim.w3], ['Priest', sim.priest], ...sim.pauses.map(k => ['Pause', k]), ...st.enc.map(k => ['Encounter', k])].sort((a, b) => a[1] - b[1]);
   $('jump').innerHTML = ev.filter(e => e[1] <= sim.last).map(([n, f]) => `<button data-f="${f}">${n}</button>`).join('');
 }
 function refresh() {

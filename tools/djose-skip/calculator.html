@@ -49,14 +49,14 @@
   <p class="hint" id="gridhint"></p>
   <table id="grid" aria-label="Which Talk and Spin give the right Hold"></table>
 
-  <p class="note">Hold = Pray 181 + Spin + Stay &minus; Talk &minus; Run, in game frames (about 30 a second). This checks the timing only: you still need to be in the
+  <p class="note">Hold = Pray 181 + Spin + Stay &minus; Talk &minus; Run &minus; Pause, in game frames (about 30 a second). This checks the timing only: you still need to be in the
     right place at the Priest. A combination can add up and still be hard to get in the game. FINAL FANTASY X &copy; Square Enix.</p>
 </div>
 <script src="common.js"></script>
 <script src="hold.js"></script>
 <script>
 const { PRAY, SPOT, TALKS, SPINS, COL, holdOf, angle } = HOLD;
-const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8 };
+const st = { spot: 'X-1', stay: 0, lang: 'Japanese', talk: 27, run: 26, spin: 8, pause: 0 };
 const $ = id => document.getElementById(id);
 
 function set(k, v) { st[k] = v; if (k === 'spot' || k === 'lang') HOLD.start(st); draw(); }
@@ -71,14 +71,14 @@ function draw() {
 
   const seg = (n, colour, text) => n > 0 ? `<div style="flex:${n} 1 0;background:${colour}">${text}</div>` : '';
   $('bar1').innerHTML = seg(PRAY, COL.spin, `Pray ${PRAY}`) + seg(st.spin, '#e6cfff', st.spin > 9 ? st.spin : '') + seg(st.stay, COL.stay, '');
-  $('bar2').innerHTML = seg(st.talk, COL.talk, `Talk ${st.talk}`) + seg(st.run, COL.run, `Run ${st.run}`) + seg(hold, ok ? '#4be08a' : COL.hold, `Hold ${hold}`);
+  $('bar2').innerHTML = seg(st.talk, COL.talk, `Talk ${st.talk}`) + seg(st.run, COL.run, `Run ${st.run}`) + seg(st.pause, COL.pause, '') + seg(hold, ok ? '#4be08a' : COL.hold, `Hold ${hold}`);
 
   $('fixtitle').textContent = ok ? 'This one works' : 'Change one of these to fix it';
-  $('fixes').innerHTML = ok ? `<p>If your Talk comes out a frame longer, you need one more frame of Spin. ${st.stay ? 'If he steps instead of staying, you need one more too.' : 'If he stays instead of stepping, you need one less.'}</p>`
+  $('fixes').innerHTML = ok ? `<p>If your Talk comes out a frame longer, you need one more frame of Spin. ${st.stay ? 'If he steps instead of staying, you need one more too.' : 'If he stays instead of stepping, you need one less.'} If the Hold comes out too long, pause once for each extra frame instead.</p>`
     : HOLD.fixes(st).join('') || '<p>No single change is enough. Pick a green square below.</p>';
 
   // the grid: Talk down, Spin across, for the stop, Stay and Run chosen above
-  $('gridhint').textContent = `For ${st.spot} with a Run of ${st.run}${st.stay ? ' and a Stay of 1' : ''}. Talk is down the side, Spin along the top. Green gives a Hold of ${target}; other squares show how many frames too long (+) or short (−). Tap one to try it. Spin 30 is only from exactly behind him.`;
+  $('gridhint').textContent = `For ${st.spot} with a Run of ${st.run}${st.stay ? ' and a Stay of 1' : ''}${st.pause ? `, pausing ${HOLD.times(st.pause)}` : ''}. Talk is down the side, Spin along the top. Green gives a Hold of ${target}; other squares show how many frames too long (+) or short (−). Tap one to try it. Spin 30 is only from exactly behind him.`;
   let html = '<tr><th scope="col">Talk</th>';
   for (const n of SPINS) html += `<th scope="col" class="${n === st.spin ? 'usual' : ''}" title="Spin ${n}: ${angle(n)}">${n}</th>`;
   html += '</tr>';

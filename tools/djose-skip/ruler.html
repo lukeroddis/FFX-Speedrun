@@ -96,7 +96,7 @@ function draw(t) {
   // the equation
   const g6 = A(6.4, .6), v = verdict(st.spot, rel), ok = v === 'SUCCESS';
   o.push(`<g opacity="${g6}" transform="translate(0 ${(1 - g6) * 10})">
-    <text x="80" y="790" fill="var(--dim)" font-size="24">Hold = Pray + Spin + Stay − Talk − Run</text>
+    <text x="80" y="790" fill="var(--dim)" font-size="24">Hold = Pray + Spin + Stay − Talk − Run − Pause</text>
     <text x="80" y="840" fill="var(--ink)" font-size="38" font-weight="700"><tspan fill="${ok ? 'var(--ok)' : 'var(--lost)'}">${rel}</tspan> = 181 + ${spin} + <tspan fill="${stay ? COL.stay : 'var(--ink)'}">${stay}</tspan> − ${startI} − ${run}</text></g>`);
 
   // the one-frame window
